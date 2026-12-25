@@ -272,20 +272,7 @@
                     <div class="form-group">
                         <label>Marque</label>
                         <input type="text" id="veh-marque" list="list-marques" placeholder="Renault, Peugeot..." oninput="updateModeles()">
-                        <datalist id="list-marques">
-                            <option value="Renault"></option><option value="Peugeot"></option>
-                            <option value="Citroën"></option><option value="Volkswagen"></option>
-                            <option value="Ford"></option><option value="Opel"></option>
-                            <option value="Toyota"></option><option value="Honda"></option>
-                            <option value="Nissan"></option><option value="Dacia"></option>
-                            <option value="BMW"></option><option value="Mercedes"></option>
-                            <option value="Audi"></option><option value="Skoda"></option>
-                            <option value="Seat"></option><option value="Hyundai"></option>
-                            <option value="Kia"></option><option value="Fiat"></option>
-                            <option value="Mini"></option><option value="Volvo"></option>
-                            <option value="Mitsubishi"></option><option value="Suzuki"></option>
-                            <option value="Jeep"></option><option value="Tesla"></option>
-                        </datalist>
+                        <datalist id="list-marques"></datalist>
                     </div>
                 </div>
                 <div class="form-row">
@@ -444,30 +431,46 @@
         const TYPES_VEH = { citadine: "Citadine", berline: "Berline/SUV", utilitaire: "Utilitaire", camping_car: "Camping-Car" };
         
         const MARQUES_MODELES = {
-            "Renault": ["Clio", "Captur", "Megane", "Austral", "Symbol", "Twingo", "Kadjar", "Espace", "Scenic"],
-            "Peugeot": ["208", "308", "3008", "508", "2008", "5008", "407", "107", "Expert"],
-            "Citroën": ["C3", "C4", "C5 Aircross", "Berlingo", "C3 Aircross", "Jumpy", "C4 Cactus"],
-            "Volkswagen": ["Golf", "Polo", "Tiguan", "Passat", "T-Roc", "Touran", "Touareg"],
-            "Ford": ["Focus", "Fiesta", "Kuga", "Mondeo", "Transit", "Puma"],
-            "Opel": ["Corsa", "Astra", "Mokka", "Insignia", "Combo", "Crossland"],
-            "Toyota": ["Yaris", "Corolla", "C-HR", "RAV4", "Aygo", "Proace"],
-            "Honda": ["Civic", "Jazz", "CR-V", "HR-V"],
-            "Nissan": ["Qashqai", "Juke", "Micra", "Note", "Leaf"],
-            "Dacia": ["Sandero", "Duster", "Logan", "Jogger"],
-            "BMW": ["Série 1", "Série 3", "Série 5", "X1", "X3", "X5"],
-            "Mercedes": ["Classe A", "Classe C", "Classe E", "GLA", "GLC", "Sprinter"],
-            "Audi": ["A1", "A3", "A4", "Q3", "Q5", "TT"],
-            "Skoda": ["Octavia", "Fabia", "Karoq", "Kodiaq", "Scala"],
-            "Seat": ["Leon", "Ibiza", "Arona", "Ateca"],
-            "Hyundai": ["i10", "i20", "Tucson", "Kona", "i30"],
-            "Kia": ["Picanto", "Ceed", "Sportage", "Niro", "Rio"],
-            "Fiat": ["500", "Panda", "500X", "Tipo"],
-            "Mini": ["Cooper", "Countryman"],
-            "Volvo": ["XC40", "XC60", "V60", "S60"],
-            "Mitsubishi": ["ASX", "Outlander", "Space Star"],
-            "Suzuki": ["Swift", "Vitara", "Ignis"],
-            "Jeep": ["Renegade", "Compass", "Wrangler"],
-            "Tesla": ["Model 3", "Model Y", "Model S"]
+            "Renault": ["Clio", "Captur", "Megane", "Austral", "Symbioz", "Twingo", "Kadjar", "Espace", "Scenic", "Arkana", "R5", "R4", "Zoé", "Trafic", "Master", "Kangoo", "Symbol"],
+            "Peugeot": ["208", "308", "3008", "508", "2008", "5008", "407", "107", "108", "301", "408", "Expert", "Boxer", "Rifter"],
+            "Citroën": ["C3", "C4", "C5 Aircross", "Berlingo", "C3 Aircross", "Jumpy", "C4 Cactus", "Ami", "ë-C3", "SpaceTourer", "Jumper"],
+            "DS": ["DS 3", "DS 4", "DS 7", "DS 9", "DS 3 Crossback"],
+            "Volkswagen": ["Golf", "Polo", "Tiguan", "Passat", "T-Roc", "Touran", "Touareg", "ID.3", "ID.4", "Transporter", "Caddy"],
+            "Audi": ["A1", "A3", "A4", "A5", "A6", "Q2", "Q3", "Q5", "Q7", "TT", "e-tron"],
+            "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 7", "X1", "X3", "X5", "X7", "i4", "iX"],
+            "Mercedes": ["Classe A", "Classe B", "Classe C", "Classe E", "Classe S", "GLA", "GLB", "GLC", "GLE", "GLS", "Sprinter", "Vito"],
+            "Opel": ["Corsa", "Astra", "Mokka", "Insignia", "Combo", "Crossland", "Grandland", "Zafira"],
+            "Skoda": ["Octavia", "Fabia", "Karoq", "Kodiaq", "Scala", "Superb", "Enyaq"],
+            "Seat": ["Leon", "Ibiza", "Arona", "Ateca", "Tarraco"],
+            "Toyota": ["Yaris", "Corolla", "C-HR", "RAV4", "Aygo", "Proace", "Prius", "Camry", "Land Cruiser", "Hilux"],
+            "Honda": ["Civic", "Jazz", "CR-V", "HR-V", "Accord"],
+            "Nissan": ["Qashqai", "Juke", "Micra", "Note", "Leaf", "Navara", "X-Trail"],
+            "Mitsubishi": ["ASX", "Outlander", "Space Star", "L200"],
+            "Suzuki": ["Swift", "Vitara", "Ignis", "Jimny", "S-Cross"],
+            "Mazda": ["CX-3", "CX-5", "CX-30", "CX-60", "3", "6", "MX-5"],
+            "Lexus": ["UX", "NX", "RX", "ES", "IS"],
+            "Subaru": ["Forester", "XV", "Outback", "Impreza"],
+            "Hyundai": ["i10", "i20", "Tucson", "Kona", "i30", "Santa Fe", "Ioniq"],
+            "Kia": ["Picanto", "Ceed", "Sportage", "Niro", "Rio", "Stonic", "XCeed", "EV6"],
+            "Fiat": ["500", "Panda", "500X", "Tipo", "600", "600X"],
+            "Alfa Romeo": ["Giulietta", "Giulia", "Stelvio", "Tonale", "Mito"],
+            "Lancia": ["Ypsilon", "Delta"],
+            "Maserati": ["Ghibli", "Quattroporte", "Grecale", "Levante"],
+            "Jeep": ["Renegade", "Compass", "Wrangler", "Avenger"],
+            "Ford": ["Focus", "Fiesta", "Kuga", "Mondeo", "Transit", "Puma", "Tourneo", "Ranger"],
+            "Chevrolet": ["Spark", "Cruze", "Orlando", "Captiva"],
+            "Dacia": ["Sandero", "Duster", "Logan", "Jogger", "Spring"],
+            "Volvo": ["XC40", "XC60", "XC90", "V60", "S60", "EX30"],
+            "Mini": ["Cooper", "Countryman", "Clubman"],
+            "Smart": ["Fortwo", "Forfour"],
+            "Porsche": ["911", "Cayenne", "Macan", "Taycan", "Panamera"],
+            "CUPRA": ["Formentor", "Leon", "Ateca", "Born"],
+            "Alpine": ["A110", "A290"],
+            "MG": ["ZS", "HS", "MG4", "Marvel R"],
+            "BYD": ["Dolphin", "Atto 3", "Seal", "Tang"],
+            "Tesla": ["Model 3", "Model Y", "Model S", "Model X", "Cybertruck"],
+            "Land Rover": ["Defender", "Discovery", "Range Rover", "Evoque", "Sport"],
+            "Jaguar": ["E-Pace", "F-Pace", "I-Pace", "XE", "XF"]
         };
         
         // ========== GESTION DU STOCK LOCAL ==========
@@ -1071,6 +1074,12 @@
         }
         
         // ========== UTILITAIRES ==========
+        function initListesVehicules() {
+            const marques = Object.keys(MARQUES_MODELES).sort();
+            document.getElementById('list-marques').innerHTML =
+                marques.map(m => `<option value="${m}"></option>`).join('');
+        }
+        
         function renderHeaderInfos() {
             const p = data.params;
             document.getElementById('header-infos').innerHTML =
@@ -1097,6 +1106,7 @@
         // Initialisation
         renderClients();
         renderHeaderInfos();
+        initListesVehicules();
         </script>
 </body>
 </html>
