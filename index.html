@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARAUTO - Facturation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #1a1a2e; color: #fff; }
+        
+        .header { background: #0f3460; padding: 20px; display: flex; align-items: center; }
+        .logo { font-size: 32px; font-weight: bold; color: #e94560; margin-right: 20px; }
+        .subtitle { color: #aaa; font-size: 14px; }
+        
+        .container { display: flex; height: calc(100vh - 80px); }
+        
+        .sidebar { width: 200px; background: #16213e; padding: 20px 0; }
+        .nav-item { padding: 15px 20px; cursor: pointer; transition: all 0.3s; border-left: 3px solid transparent; }
+        .nav-item:hover { background: #0f3460; }
+        .nav-item.active { background: #0f3460; border-left-color: #e94560; color: #e94560; }
+        
+        .main { flex: 1; padding: 20px; overflow-y: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        .page-title { font-size: 24px; margin-bottom: 20px; color: #e94560; }
+        
+        .btn { background: #e94560; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 14px; margin-right: 10px; margin-bottom: 10px; }
+        .btn:hover { background: #c73650; }
+        .btn-secondary { background: #0f3460; }
+        .btn-secondary:hover { background: #1a4a7a; }
+        .btn-success { background: #2ecc71; }
+        .btn-success:hover { background: #27ae60; }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #16213e; }
+        th { background: #0f3460; padding: 12px; text-align: left; font-weight: bold; }
+        td { padding: 10px 12px; border-bottom: 1px solid #2a2a4a; }
+        tr:hover { background: #1a2a4a; }
+        
+        .card { background: #16213e; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .card-title { font-size: 18px; margin-bottom: 15px; color: #e94560; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #aaa; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #2a2a4a; border-radius: 5px; background: #0f1a2e; color: white; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #e94560; }
+        
+        .form-row { display: flex; gap: 15px; }
+        .form-row .form-group { flex: 1; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: #16213e; padding: 30px; border-radius: 10px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .modal-title { font-size: 20px; margin-bottom: 20px; color: #e94560; }
+        
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; }
+        .badge-pending { background: #f39c12; color: #000; }
+        .badge-paid { background: #2ecc71; color: #000; }
+        .badge-draft { background: #95a5a6; color: #000; }
+        .badge-low { background: #e74c3c; color: #fff; }
+        
+        .total-row { font-size: 20px; font-weight: bold; color: #e94560; text-align: right; margin-top: 15px; }
+        
+        .empty-state { text-align: center; padding: 40px; color: #666; }
+        .empty-state icon { font-size: 48px; margin-bottom: 10px; }
+        
+        @media print {
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; left: 0; top: 0; width: 100%; background: white; color: black; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">STARAUTO</div>
+        <div class="subtitle">Nettoyage tous types de véhicules — Devis, Factures & Stocks</div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showPage('clients')">👥 Clients & Véhicules</div>
+            <div class="nav-item" onclick="showPage('devis')">📄 Devis</div>
+            <div class="nav-item" onclick="showPage('factures')">🧾 Factures</div>
+            <div class="nav-item" onclick="showPage('stocks')">📦 Stocks Produits</div>
+            <div class="nav-item" onclick="showPage('params')">⚙️ Paramètres</div>
+        </div>
+        
+        <div class="main">
+            <!-- PAGE CLIENTS -->
+            <div id="page-clients" class="page active">
+                <h1 class="page-title">Clients & Véhicules</h1>
+                <button class="btn" onclick="openClientModal()">＋ Nouveau Client</button>
+                <div class="card">
+                    <table id="clients-table">
+                        <thead>
+                            <tr><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="clients-empty" class="empty-state" style="display:none">
+                        <div style="font-size:48px">👥</div>
+                        <p>Aucun client enregistré</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PAGE DEVIS -->
+            <div id="page-devis" class="page">
+                <h1 class="page-title">Devis</h1>
+                <button class="btn" onclick="openDevisModal()">＋ Nouveau Devis</button>
+                <div class="card">
+                    <table id="devis-table">
+                        <thead>
+                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total HT</th><th>Statut</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="devis-empty" class="empty-state" style="display:none">
+                        <div style="font-size:48px">📄</div>
+                        <p>Aucun devis créé</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PAGE FACTURES -->
+            <div id="page-factures" class="page">
+                <h1 class="page-title">Factures</h1>
+                <button class="btn" onclick="openFactureModal()">＋ Nouvelle Facture</button>
+                <div class="card">
+                    <table id="factures-table">
+                        <thead>
+                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total HT</th><th>Statut</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="factures-empty" class="empty-state" style="display:none">
+                        <div style="font-size:48px">🧾</div>
+                        <p>Aucune facture créée</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PAGE STOCKS -->
+            <div id="page-stocks" class="page">
+                <h1 class="page-title">Stocks Produits</h1>
+                <button class="btn" onclick="openProduitModal()">＋ Nouveau Produit</button>
+                <div class="card">
+                    <table id="produits-table">
+                        <thead>
+                            <tr><th>Réf.</th><th>Désignation</th><th>Fournisseur</th><th>Tarif Achat</th><th>Stock</th><th>Valeur</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="produits-empty" class="empty-state" style="display:none">
+                        <div style="font-size:48px">📦</div>
+                        <p>Aucun produit en stock</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PAGE PARAMÈTRES -->
+            <div id="page-params" class="page">
+                <h1 class="page-title">Paramètres Entreprise</h1>
+                <div class="card">
+                    <div class="form-group">
+                        <label>Nom de l'entreprise</label>
+                        <input type="text" id="param-nom" value="STARAUTO">
+                    </div>
+                    <div class="form-group">
+                        <label>Slogan</label>
+                        <input type="text" id="param-slogan" value="Nettoyage tous types de véhicules">
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse</label>
+                        <input type="text" id="param-adresse" value="19 LE HAMEAU DES SABLINES">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact / Gérant</label>
+                        <input type="text" id="param-contact" value="ERIC CHABOT">
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="text" id="param-tel" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="text" id="param-email" value="">
+                    </div>
+                    <div class="form-group">
+                        <label>SIRET</label>
+                        <input type="text" id="param-siret" value="920 259 199">
+                    </div>
+                    <button class="btn btn-success" onclick="saveParams()">💾 Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MODALE CLIENT -->
+    <div id="modal-client" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Nouveau Client</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nom *</label>
+                    <input type="text" id="client-nom">
+                </div>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" id="client-prenom">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Adresse</label>
+                <input type="text" id="client-adresse">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Code postal</label>
+                    <input type="text" id="client-cp">
+                </div>
+                <div class="form-group">
+                    <label>Ville</label>
+                    <input type="text" id="client-ville">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="text" id="client-tel">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="text" id="client-email">
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="saveClient()">Enregistrer</button>
+            <button class="btn btn-secondary" onclick="closeModal('modal-client')">Annuler</button>
+        </div>
+    </div>
+    
+    <!-- MODALE PRODUIT -->
+    <div id="modal-produit" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Nouveau Produit</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Référence</label>
+                    <input type="text" id="prod-ref">
+                </div>
+                <div class="form-group">
+                    <label>Désignation *</label>
+                    <input type="text" id="prod-designation">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Fournisseur</label>
+                <input type="text" id="prod-fournisseur">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tarif Achat (€)</label>
+                    <input type="number" id="prod-tarif" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Quantité en stock</label>
+                    <input type="number" id="prod-quantite" value="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Seuil d'alerte</label>
+                <input type="number" id="prod-seuil" value="5">
+            </div>
+            <button class="btn btn-success" onclick="saveProduit()">Enregistrer</button>
+            <button class="btn btn-secondary" onclick="closeModal('modal-produit')">Annuler</button>
+        </div>
+    </div>
+    
+    <!-- MODALE DEVIS -->
+    <div id="modal-devis" class="modal">
+        <div class="modal-content" style="max-width:800px">
+            <h2 class="modal-title">Nouveau Devis</h2>
+            <div class="form-group">
+                <label>Client *</label>
+                <select id="devis-client"></select>
+            </div>
+            <div class="card" style="margin:15px 0">
+                <h3 style="color:#e94560;margin-bottom:10px">Ajouter une prestation</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Formule</label>
+                        <select id="devis-formule"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Type de véhicule</label>
+                        <select id="devis-type-veh">
+                            <option value="citadine">Citadine</option>
+                            <option value="berline">Berline/SUV/4X4</option>
+                            <option value="utilitaire">Utilitaire</option>
+                            <option value="camping_car">Camping-Car</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantité</label>
+                        <input type="number" id="devis-qte" value="1" min="1">
+                    </div>
+                </div>
+                <button class="btn" onclick="addDevisLigne()">＋ Ajouter</button>
+            </div>
+            <table id="devis-lignes-table">
+                <thead>
+                    <tr><th>Désignation</th><th>Qté</th><th>P.U.</th><th>Total</th><th></th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="total-row">Total HT : <span id="devis-total">0.00</span> €</div>
+            <div class="form-group" style="margin-top:15px">
+                <label>Notes</label>
+                <textarea id="devis-notes" rows="2"></textarea>
+            </div>
+            <button class="btn btn-success" onclick="saveDevis()">💾 Enregistrer le Devis</button>
+            <button class="btn btn-secondary" onclick="closeModal('modal-devis')">Annuler</button>
+        </div>
+    </div>
+    
+    <script>
+        // ========== DONNÉES PAR DÉFAUT ==========
+        const FORMULES = [
+            { code: "EXT", nom: "Clean Extérieur", tarifs: { citadine: 70, berline: 90, utilitaire: 120, camping_car: 130 } },
+            { code: "INT", nom: "Clean Intérieur", tarifs: { citadine: 60, berline: 90, utilitaire: 120, camping_car: 130 } },
+            { code: "EXP", nom: "Clean Express", tarifs: { citadine: 85, berline: 120, utilitaire: 135, camping_car: 195 } },
+            { code: "INTEGRALE", nom: "Clean Intégrale", tarifs: { citadine: 100, berline: 135, utilitaire: 185, camping_car: 240 } },
+            { code: "PRESTIGE", nom: "Clean Prestige", tarifs: { citadine: 150, berline: 215, utilitaire: 290, camping_car: 380 } },
+            { code: "RENOVATION", nom: "Clean Rénovation", tarifs: { citadine: 430, berline: 540, utilitaire: 675, camping_car: 815 } }
+        ];
+        
+        const TYPES_VEH = { citadine: "Citadine", berline: "Berline/SUV", utilitaire: "Utilitaire", camping_car: "Camping-Car" };
+        
+        // ========== GESTION DU STOCK LOCAL ==========
+        let data = JSON.parse(localStorage.getItem('starauto_data') || 'null') || {
+            clients: [],
+            devis: [],
+            factures: [],
+            produits: [],
+            compteurs: { devis: 1, facture: 1 },
+            params: {
+                nom: "STARAUTO",
+                slogan: "Nettoyage tous types de véhicules",
+                adresse: "19 LE HAMEAU DES SABLINES",
+                contact: "ERIC CHABOT",
+                tel: "",
+                email: "",
+                siret: "920 259 199"
+            }
+        };
+        
+        function saveData() {
+            localStorage.setItem('starauto_data', JSON.stringify(data));
+        }
+        
+        // ========== NAVIGATION ==========
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            event.target.classList.add('active');
+            renderPage(page);
+        }
+        
+        function renderPage(page) {
+            if (page === 'clients') renderClients();
+            if (page === 'devis') renderDevis();
+            if (page === 'factures') renderFactures();
+            if (page === 'stocks') renderProduits();
+            if (page === 'params') renderParams();
+        }
+        
+        // ========== CLIENTS ==========
+        function renderClients() {
+            const tbody = document.querySelector('#clients-table tbody');
+            tbody.innerHTML = '';
+            document.getElementById('clients-empty').style.display = data.clients.length ? 'none' : 'block';
+            data.clients.forEach((c, i) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.prenom} ${c.nom}</td>
+                    <td>${c.tel || '—'}</td>
+                    <td>${c.ville || '—'}</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="editClient(${i})">✎</button>
+                        <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteClient(${i})">🗑</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function openClientModal(index = null) {
+            document.getElementById('modal-client').classList.add('active');
+            document.querySelector('#modal-client .modal-title').textContent = index !== null ? 'Modifier Client' : 'Nouveau Client';
+            if (index !== null) {
+                const c = data.clients[index];
+                document.getElementById('client-nom').value = c.nom;
+                document.getElementById('client-prenom').value = c.prenom;
+                document.getElementById('client-adresse').value = c.adresse;
+                document.getElementById('client-cp').value = c.cp;
+                document.getElementById('client-ville').value = c.ville;
+                document.getElementById('client-tel').value = c.tel;
+                document.getElementById('client-email').value = c.email;
+                document.getElementById('modal-client').dataset.index = index;
+            } else {
+                document.getElementById('modal-client').dataset.index = '';
+                ['client-nom','client-prenom','client-adresse','client-cp','client-ville','client-tel','client-email'].forEach(id => {
+                    document.getElementById(id).value = '';
+                });
+            }
+        }
+        
+        function editClient(i) { openClientModal(i); }
+        
+        function saveClient() {
+            const nom = document.getElementById('client-nom').value.trim();
+            if (!nom) { alert('Le nom est obligatoire'); return; }
+            const client = {
+                nom: nom,
+                prenom: document.getElementById('client-prenom').value,
+                adresse: document.getElementById('client-adresse').value,
+                cp: document.getElementById('client-cp').value,
+                ville: document.getElementById('client-ville').value,
+                tel: document.getElementById('client-tel').value,
+                email: document.getElementById('client-email').value
+            };
+            const idx = document.getElementById('modal-client').dataset.index;
+            if (idx !== '') {
+                data.clients[parseInt(idx)] = client;
+            } else {
+                data.clients.push(client);
+            }
+            saveData();
+            closeModal('modal-client');
+            renderClients();
+        }
+        
+        function deleteClient(i) {
+            if (confirm('Supprimer ce client ?')) {
+                data.clients.splice(i, 1);
+                saveData();
+                renderClients();
+            }
+        }
+        
+        // ========== PRODUITS / STOCKS ==========
+        function renderProduits() {
+            const tbody = document.querySelector('#produits-table tbody');
+            tbody.innerHTML = '';
+            document.getElementById('produits-empty').style.display = data.produits.length ? 'none' : 'block';
+            data.produits.forEach((p, i) => {
+                const valeur = p.tarif * p.quantite;
+                const lowStock = p.quantite <= p.seuil;
+                const tr = document.createElement('tr');
+                if (lowStock) tr.style.background = '#3a1a1a';
+                tr.innerHTML = `
+                    <td>${p.ref || '—'}</td>
+                    <td>${p.designation}</td>
+                    <td>${p.fournisseur || '—'}</td>
+                    <td>${p.tarif.toFixed(2)} €</td>
+                    <td>${lowStock ? '⚠️ ' : ''}${p.quantite}</td>
+                    <td>${valeur.toFixed(2)} €</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="editProduit(${i})">✎</button>
+                        <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteProduit(${i})">🗑</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function openProduitModal(index = null) {
+            document.getElementById('modal-produit').classList.add('active');
+            document.querySelector('#modal-produit .modal-title').textContent = index !== null ? 'Modifier Produit' : 'Nouveau Produit';
+            if (index !== null) {
+                const p = data.produits[index];
+                document.getElementById('prod-ref').value = p.ref;
+                document.getElementById('prod-designation').value = p.designation;
+                document.getElementById('prod-fournisseur').value = p.fournisseur;
+                document.getElementById('prod-tarif').value = p.tarif;
+                document.getElementById('prod-quantite').value = p.quantite;
+                document.getElementById('prod-seuil').value = p.seuil;
+                document.getElementById('modal-produit').dataset.index = index;
+            } else {
+                document.getElementById('modal-produit').dataset.index = '';
+                ['prod-ref','prod-designation','prod-fournisseur'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('prod-tarif').value = 0;
+                document.getElementById('prod-quantite').value = 0;
+                document.getElementById('prod-seuil').value = 5;
+            }
+        }
+        
+        function editProduit(i) { openProduitModal(i); }
+        
+        function saveProduit() {
+            const designation = document.getElementById('prod-designation').value.trim();
+            if (!designation) { alert('La désignation est obligatoire'); return; }
+            const produit = {
+                ref: document.getElementById('prod-ref').value,
+                designation: designation,
+                fournisseur: document.getElementById('prod-fournisseur').value,
+                tarif: parseFloat(document.getElementById('prod-tarif').value) || 0,
+                quantite: parseInt(document.getElementById('prod-quantite').value) || 0,
+                seuil: parseInt(document.getElementById('prod-seuil').value) || 5
+            };
+            const idx = document.getElementById('modal-produit').dataset.index;
+            if (idx !== '') {
+                data.produits[parseInt(idx)] = produit;
+            } else {
+                data.produits.push(produit);
+            }
+            saveData();
+            closeModal('modal-produit');
+            renderProduits();
+        }
+        
+        function deleteProduit(i) {
+            if (confirm('Supprimer ce produit ?')) {
+                data.produits.splice(i, 1);
+                saveData();
+                renderProduits();
+            }
+        }
+        
+        // ========== DEVIS ==========
+        function renderDevis() {
+            const tbody = document.querySelector('#devis-table tbody');
+            tbody.innerHTML = '';
+            document.getElementById('devis-empty').style.display = data.devis.length ? 'none' : 'block';
+            data.devis.forEach((d, i) => {
+                const client = data.clients[d.clientIndex];
+                const clientNom = client ? `${client.prenom} ${client.nom}` : '—';
+                const total = d.lignes.reduce((sum, l) => sum + l.total, 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${d.numero}</td>
+                    <td>${clientNom}</td>
+                    <td>${d.date}</td>
+                    <td>${total.toFixed(2)} €</td>
+                    <td><span class="badge badge-${d.statut}">${d.statut === 'en_attente' ? 'En attente' : d.statut === 'facture' ? 'Facturé' : 'Brouillon'}</span></td>
+                    <td>
+                        <button class="btn btn-success" style="padding:5px 10px" onclick="devisVersFacture(${i})" title="Transformer en facture">✅</button>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="printDevis(${i})" title="Imprimer">🖨</button>
+                        <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDevis(${i})" title="Supprimer">🗑</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        let currentDevisLignes = [];
+        
+        function openDevisModal() {
+            if (data.clients.length === 0) {
+                alert('Veuillez d\'abord créer un client !');
+                showPage('clients');
+                return;
+            }
+            currentDevisLignes = [];
+            document.getElementById('modal-devis').classList.add('active');
+            // Remplir les clients
+            const selClient = document.getElementById('devis-client');
+            selClient.innerHTML = data.clients.map((c, i) => `<option value="${i}">${c.prenom} ${c.nom}</option>`).join('');
+            // Remplir les formules
+            const selFormule = document.getElementById('devis-formule');
+            selFormule.innerHTML = FORMULES.map((f, i) => `<option value="${i}">${f.nom}</option>`).join('');
+            document.getElementById('devis-lignes-table tbody').innerHTML = '';
+            document.getElementById('devis-total').textContent = '0.00';
+            document.getElementById('devis-notes').value = '';
+        }
+        
+        function addDevisLigne() {
+            const fidx = parseInt(document.getElementById('devis-formule').value);
+            const typeVeh = document.getElementById('devis-type-veh').value;
+            const qte = parseInt(document.getElementById('devis-qte').value) || 1;
+            const formule = FORMULES[fidx];
+            const pu = formule.tarifs[typeVeh];
+            const total = pu * qte;
+            const designation = `${formule.nom} - ${TYPES_VEH[typeVeh]}`;
+            currentDevisLignes.push({ designation, quantite: qte, pu, total });
+            renderDevisLignes();
+        }
+        
+        function renderDevisLignes() {
+            const tbody = document.querySelector('#devis-lignes-table tbody');
+            tbody.innerHTML = '';
+            let grandTotal = 0;
+            currentDevisLignes.forEach((l, i) => {
+                grandTotal += l.total;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${l.designation}</td>
+                    <td>${l.quantite}</td>
+                    <td>${l.pu.toFixed(2)} €</td>
+                    <td>${l.total.toFixed(2)} €</td>
+                    <td><button class="btn btn-danger" style="padding:2px 8px" onclick="currentDevisLignes.splice(${i},1);renderDevisLignes()">✕</button></td>`;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('devis-total').textContent = grandTotal.toFixed(2);
+        }
+        
+        function saveDevis() {
+            if (currentDevisLignes.length === 0) { alert('Ajoutez au moins une prestation'); return; }
+            const annee = new Date().getFullYear();
+            const numero = `${annee}-D${String(data.compteurs.devis).padStart(4, '0')}`;
+            data.compteurs.devis++;
+            data.devis.push({
+                numero,
+                clientIndex: parseInt(document.getElementById('devis-client').value),
+                date: new Date().toISOString().split('T')[0],
+                statut: 'en_attente',
+                lignes: [...currentDevisLignes],
+                notes: document.getElementById('devis-notes').value
+            });
+            saveData();
+            closeModal('modal-devis');
+            renderDevis();
+            alert(`Devis ${numero} créé !`);
+        }
+        
+        function deleteDevis(i) {
+            if (confirm('Supprimer ce devis ?')) {
+                data.devis.splice(i, 1);
+                saveData();
+                renderDevis();
+            }
+        }
+        
+        function devisVersFacture(i) {
+            const d = data.devis[i];
+            if (d.statut === 'facture') { alert('Ce devis a déjà été facturé'); return; }
+            if (!confirm(`Transformer le devis ${d.numero} en facture ?`)) return;
+            const annee = new Date().getFullYear();
+            const numero = `${annee}-F${String(data.compteurs.facture).padStart(4, '0')}`;
+            data.compteurs.facture++;
+            data.factures.push({
+                numero,
+                devisNumero: d.numero,
+                clientIndex: d.clientIndex,
+                date: new Date().toISOString().split('T')[0],
+                statut: 'emise',
+                lignes: [...d.lignes],
+                notes: d.notes
+            });
+            d.statut = 'facture';
+            saveData();
+            alert(`Facture ${numero} créée !`);
+            renderDevis();
+            renderFactures();
+        }
+        
+        function printDevis(i) {
+            printDocument('DEVIS', data.devis[i]);
+        }
+        
+        // ========== FACTURES ==========
+        function renderFactures() {
+            const tbody = document.querySelector('#factures-table tbody');
+            tbody.innerHTML = '';
+            document.getElementById('factures-empty').style.display = data.factures.length ? 'none' : 'block';
+            data.factures.forEach((f, i) => {
+                const client = data.clients[f.clientIndex];
+                const clientNom = client ? `${client.prenom} ${client.nom}` : '—';
+                const total = f.lignes.reduce((sum, l) => sum + l.total, 0);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${f.numero}</td>
+                    <td>${clientNom}</td>
+                    <td>${f.date}</td>
+                    <td>${total.toFixed(2)} €</td>
+                    <td><span class="badge badge-paid">Payée</span></td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="printFacture(${i})" title="Imprimer">🖨</button>
+                        <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteFacture(${i})" title="Supprimer">🗑</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function openFactureModal() {
+            alert('Créez une facture depuis un devis (onglet Devis → bouton ✅), ou ajoutez-la manuellement ci-dessous.');
+            // Pour simplifier : redirection vers devis
+            showPage('devis');
+        }
+        
+        function printFacture(i) {
+            printDocument('FACTURE', data.factures[i]);
+        }
+        
+        function deleteFacture(i) {
+            if (confirm('Supprimer cette facture ?')) {
+                data.factures.splice(i, 1);
+                saveData();
+                renderFactures();
+            }
+        }
+        
+        // ========== IMPRESSION ==========
+        function printDocument(type, doc) {
+            const client = data.clients[doc.clientIndex] || {};
+            const p = data.params;
+            const total = doc.lignes.reduce((sum, l) => sum + l.total, 0);
+            const clientNom = `${client.prenom || ''} ${client.nom || ''}`.trim();
+            const clientAdr = [client.adresse, `${client.cp || ''} ${client.ville || ''}`.trim()].filter(Boolean).join('<br>');
+            
+            const lignesHtml = doc.lignes.map(l => `
+                <tr>
+                    <td style="padding:8px;border-bottom:1px solid #ddd">${l.designation}</td>
+                    <td style="padding:8px;border-bottom:1px solid #ddd;text-align:center">${l.quantite}</td>
+                    <td style="padding:8px;border-bottom:1px solid #ddd;text-align:right">${l.pu.toFixed(2)} €</td>
+                    <td style="padding:8px;border-bottom:1px solid #ddd;text-align:right">${l.total.toFixed(2)} €</td>
+                </tr>`).join('');
+            
+            const printWin = window.open('', '_blank');
+            printWin.document.write(`
+                <html><head><title>${type} ${doc.numero}</title>
+                <style>
+                    body { font-family: Arial; margin: 40px; color: #333; }
+                    .header { border-bottom: 3px solid #e94560; padding-bottom: 20px; margin-bottom: 30px; }
+                    .logo { font-size: 32px; font-weight: bold; color: #e94560; }
+                    .slogan { color: #666; font-size: 14px; }
+                    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                    th { background: #0f3460; color: white; padding: 12px; text-align: left; }
+                    .total { font-size: 24px; font-weight: bold; color: #e94560; text-align: right; margin-top: 20px; }
+                    .footer { margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 12px; color: #666; }
+                    @media print { body { margin: 20px; } }
+                </style></head><body>
+                <div class="header">
+                    <div class="logo">${p.nom}</div>
+                    <div class="slogan">${p.slogan}</div>
+                    <div style="margin-top:10px;font-size:12px;color:#666">
+                        ${p.adresse}<br>
+                        ${p.contact ? 'Contact: ' + p.contact + '<br>' : ''}
+                        ${p.tel ? 'Tél: ' + p.tel + '<br>' : ''}
+                        ${p.email ? p.email + '<br>' : ''}
+                        SIRET: ${p.siret}
+                    </div>
+                </div>
+                <h1 style="color:#0f3460">${type} N° ${doc.numero}</h1>
+                <p><strong>Date :</strong> ${doc.date}</p>
+                <div style="display:flex;justify-content:space-between;margin:30px 0">
+                    <div>
+                        <strong style="color:#0f3460">Émis par :</strong><br>
+                        <strong>${p.nom}</strong><br>
+                        ${p.adresse}<br>
+                        ${p.contact || ''}
+                    </div>
+                    <div>
+                        <strong style="color:#0f3460">Client :</strong><br>
+                        <strong>${clientNom}</strong><br>
+                        ${clientAdr}<br>
+                        ${client.tel || ''}
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Désignation</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U. HT</th><th style="text-align:right">Total HT</th></tr></thead>
+                    <tbody>${lignesHtml}</tbody>
+                </table>
+                <div class="total">Total HT : ${total.toFixed(2)} €</div>
+                <div style="text-align:right;color:#666;font-size:12px">TVA non applicable - Art. 293 B du CGI (Auto-entrepreneur)</div>
+                <div class="total">Total TTC : ${total.toFixed(2)} €</div>
+                ${doc.notes ? `<div style="margin-top:30px"><strong>Notes :</strong><br>${doc.notes}</div>` : ''}
+                <div class="footer">
+                    <p><strong>${p.nom}</strong> — ${p.slogan}</p>
+                    <p>Auto-entrepreneur — TVA non applicable art. 293 B du CGI</p>
+                </div>
+            </body></html>
+            `);
+            printWin.document.close();
+        }
+        
+        // ========== PARAMÈTRES ==========
+        function renderParams() {
+            document.getElementById('param-nom').value = data.params.nom;
+            document.getElementById('param-slogan').value = data.params.slogan;
+            document.getElementById('param-adresse').value = data.params.adresse;
+            document.getElementById('param-contact').value = data.params.contact;
+            document.getElementById('param-tel').value = data.params.tel;
+            document.getElementById('param-email').value = data.params.email;
+            document.getElementById('param-siret').value = data.params.siret;
+        }
+        
+        function saveParams() {
+            data.params.nom = document.getElementById('param-nom').value;
+            data.params.slogan = document.getElementById('param-slogan').value;
+            data.params.adresse = document.getElementById('param-adresse').value;
+            data.params.contact = document.getElementById('param-contact').value;
+            data.params.tel = document.getElementById('param-tel').value;
+            data.params.email = document.getElementById('param-email').value;
+            data.params.siret = document.getElementById('param-siret').value;
+            saveData();
+            alert('Paramètres enregistrés !');
+        }
+        
+        // ========== UTILITAIRES ==========
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        
+        // Fermer modale en cliquant à l'extérieur
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+        
+        // Initialisation
+        renderClients();
+        </script>
+</body>
+</html>
