@@ -897,6 +897,7 @@ class StarAutoApp:
             ("entreprise_nom", "Nom de l'entreprise"),
             ("entreprise_slogan", "Slogan"),
             ("entreprise_adresse", "Adresse"),
+            ("entreprise_contact", "Contact / Gérant"),
             ("entreprise_telephone", "Téléphone"),
             ("entreprise_email", "Email"),
             ("entreprise_siret", "SIRET"),
@@ -943,9 +944,10 @@ class StarAutoApp:
         conn.close()
 
         # Infos entreprise
-        ent_nom = db.get_parametre("entreprise_nom", "STAR AUTO")
+        ent_nom = db.get_parametre("entreprise_nom", "STARAUTO")
         ent_slogan = db.get_parametre("entreprise_slogan", "")
         ent_adresse = db.get_parametre("entreprise_adresse", "")
+        ent_contact = db.get_parametre("entreprise_contact", "")
         ent_tel = db.get_parametre("entreprise_telephone", "")
         ent_email = db.get_parametre("entreprise_email", "")
         ent_siret = db.get_parametre("entreprise_siret", "")
@@ -954,7 +956,7 @@ class StarAutoApp:
 
         # Générer HTML
         html = self._generer_html_document(titre, doc, client, vehicule, lignes, total,
-                                            ent_nom, ent_slogan, ent_adresse, ent_tel, ent_email, ent_siret)
+                                            ent_nom, ent_slogan, ent_adresse, ent_contact, ent_tel, ent_email, ent_siret)
 
         # Sauvegarder et ouvrir
         import tempfile
@@ -971,7 +973,7 @@ class StarAutoApp:
         webbrowser.open(f"file://{path}")
 
     def _generer_html_document(self, titre, doc, client, vehicule, lignes, total,
-                                ent_nom, ent_slogan, ent_adresse, ent_tel, ent_email, ent_siret):
+                                ent_nom, ent_slogan, ent_adresse, ent_contact, ent_tel, ent_email, ent_siret):
         client_nom = (client['prenom'] + ' ' + client['nom']).strip() if client else ""
         client_adr = ""
         if client:
@@ -1041,6 +1043,7 @@ class StarAutoApp:
             '<div class="slogan">' + ent_slogan + '</div>',
             '<div style="margin-top:10px; font-size:12px; color:#666;">',
             ent_adresse + '<br>',
+            'Contact: ' + ent_contact + '<br>' if ent_contact else '',
             'Tél: ' + ent_tel + ' | ' + ent_email + '<br>',
             'SIRET: ' + ent_siret,
             '</div>',
@@ -1056,6 +1059,7 @@ class StarAutoApp:
             '<div class="info-label">Émis par :</div>',
             '<strong>' + ent_nom + '</strong><br>',
             ent_adresse + '<br>',
+            ('Contact: ' + ent_contact + '<br>') if ent_contact else '',
             ent_tel,
             '</div>',
             '<div class="info-block" style="flex:1;">',

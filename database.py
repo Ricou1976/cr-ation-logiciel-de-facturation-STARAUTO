@@ -193,12 +193,13 @@ def init_db():
 
     # Paramètres par défaut
     params_defaut = [
-        ("entreprise_nom", "STAR AUTO"),
+        ("entreprise_nom", "STARAUTO"),
         ("entreprise_slogan", "Nettoyage tous types de véhicules"),
-        ("entreprise_adresse", ""),
+        ("entreprise_adresse", "19 LE HAMEAU DES SABLINES"),
+        ("entreprise_contact", "ERIC CHABOT"),
         ("entreprise_telephone", ""),
         ("entreprise_email", ""),
-        ("entreprise_siret", ""),
+        ("entreprise_siret", "920 259 199"),
         ("compteur_facture", "1"),
         ("compteur_devis", "1"),
         ("annee_en_cours", str(date.today().year)),
