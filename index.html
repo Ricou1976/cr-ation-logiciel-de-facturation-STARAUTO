@@ -114,7 +114,7 @@
                 <div class="card">
                     <table id="devis-table">
                         <thead>
-                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total HT</th><th>Statut</th><th>Actions</th></tr>
+                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -132,7 +132,7 @@
                 <div class="card">
                     <table id="factures-table">
                         <thead>
-                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total HT</th><th>Statut</th><th>Actions</th></tr>
+                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -369,7 +369,7 @@
                 </thead>
                 <tbody></tbody>
             </table>
-            <div class="total-row">Total HT : <span id="devis-total">0.00</span> €</div>
+            <div class="total-row">Total : <span id="devis-total">0.00</span> €</div>
             <div class="form-group" style="margin-top:15px">
                 <label>Notes</label>
                 <textarea id="devis-notes" rows="2"></textarea>
@@ -914,12 +914,11 @@
                 </div>
                 ${vehiculeHtml}
                 <table>
-                    <thead><tr><th>Désignation</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U. HT</th><th style="text-align:right">Total HT</th></tr></thead>
+                    <thead><tr><th>Désignation</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U.</th><th style="text-align:right">Total</th></tr></thead>
                     <tbody>${lignesHtml}</tbody>
                 </table>
-                <div class="total">Total HT : ${total.toFixed(2)} €</div>
+                <div class="total">Total : ${total.toFixed(2)} €</div>
                 <div style="text-align:right;color:#666;font-size:12px">TVA non applicable - Art. 293 B du CGI (Auto-entrepreneur)</div>
-                <div class="total">Total TTC : ${total.toFixed(2)} €</div>
                 ${doc.notes ? `<div style="margin-top:30px"><strong>Notes :</strong><br>${doc.notes}</div>` : ''}
                 <div class="footer">
                     <p><strong>${p.nom}</strong> — ${p.slogan}</p>
