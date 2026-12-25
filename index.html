@@ -271,13 +271,46 @@
                     </div>
                     <div class="form-group">
                         <label>Marque</label>
-                        <input type="text" id="veh-marque" placeholder="Renault, Peugeot...">
+                        <input type="text" id="veh-marque" list="list-marques" placeholder="Renault, Peugeot...">
+                        <datalist id="list-marques">
+                            <option value="Renault"></option><option value="Peugeot"></option>
+                            <option value="Citroën"></option><option value="Volkswagen"></option>
+                            <option value="Ford"></option><option value="Opel"></option>
+                            <option value="Toyota"></option><option value="Honda"></option>
+                            <option value="Nissan"></option><option value="Dacia"></option>
+                            <option value="BMW"></option><option value="Mercedes"></option>
+                            <option value="Audi"></option><option value="Skoda"></option>
+                            <option value="Seat"></option><option value="Hyundai"></option>
+                            <option value="Kia"></option><option value="Fiat"></option>
+                            <option value="Mini"></option><option value="Volvo"></option>
+                            <option value="Mitsubishi"></option><option value="Suzuki"></option>
+                            <option value="Jeep"></option><option value="Tesla"></option>
+                        </datalist>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label>Modèle</label>
-                        <input type="text" id="veh-modele" placeholder="Clio, 308...">
+                        <input type="text" id="veh-modele" list="list-modeles" placeholder="Clio, 308...">
+                        <datalist id="list-modeles">
+                            <option value="Clio"></option><option value="Captur"></option>
+                            <option value="Megane"></option><option value="Austral"></option>
+                            <option value="308"></option><option value="208"></option>
+                            <option value="3008"></option><option value="508"></option>
+                            <option value="C3"></option><option value="C4"></option>
+                            <option value="C5 Aircross"></option><option value="Berlingo"></option>
+                            <option value="Golf"></option><option value="Polo"></option>
+                            <option value="Tiguan"></option><option value="Passat"></option>
+                            <option value="Focus"></option><option value="Fiesta"></option>
+                            <option value="Corsa"></option><option value="Astra"></option>
+                            <option value="Yaris"></option><option value="Corolla"></option>
+                            <option value="Sandero"></option><option value="Duster"></option>
+                            <option value="Série 3"></option><option value="Série 5"></option>
+                            <option value="Classe A"></option><option value="Classe C"></option>
+                            <option value="A3"></option><option value="A4"></option>
+                            <option value="Octavia"></option><option value="i20"></option>
+                            <option value="Ceed"></option><option value="500"></option>
+                        </datalist>
                     </div>
                     <div class="form-group">
                         <label>Type de véhicule</label>
@@ -353,6 +386,10 @@
                 <select id="devis-vehicule">
                     <option value="">— Sélectionner un véhicule —</option>
                 </select>
+            </div>
+            <div class="form-group">
+                <label>Kilométrage du véhicule</label>
+                <input type="number" id="devis-kilometrage" placeholder="Ex : 45000" min="0">
             </div>
             <div class="card" style="margin:15px 0">
                 <h3 style="color:#e94560;margin-bottom:10px">Ajouter une prestation</h3>
@@ -735,6 +772,7 @@
             document.getElementById('devis-lignes-table tbody').innerHTML = '';
             document.getElementById('devis-total').textContent = '0.00';
             document.getElementById('devis-notes').value = '';
+            document.getElementById('devis-kilometrage').value = '';
         }
         
         function updateDevisVehicules() {
@@ -792,6 +830,7 @@
                 numero,
                 clientIndex: parseInt(document.getElementById('devis-client').value),
                 vehiculeIndex: document.getElementById('devis-vehicule').value !== '' ? parseInt(document.getElementById('devis-vehicule').value) : null,
+                kilometrage: document.getElementById('devis-kilometrage').value || '',
                 date: new Date().toISOString().split('T')[0],
                 statut: 'en_attente',
                 lignes: [...currentDevisLignes],
@@ -823,6 +862,7 @@
                 devisNumero: d.numero,
                 clientIndex: d.clientIndex,
                 vehiculeIndex: d.vehiculeIndex,
+                kilometrage: d.kilometrage || '',
                 date: new Date().toISOString().split('T')[0],
                 statut: 'emise',
                 lignes: [...d.lignes],
@@ -896,6 +936,7 @@
                     ${[vehicule.marque, vehicule.modele].filter(Boolean).join(' ')}
                     ${vehicule.immatriculation ? ` (${vehicule.immatriculation})` : ''}
                     ${vehicule.type ? ' — ' + vehicule.type : ''}
+                    ${doc.kilometrage ? `<br><strong>Kilométrage :</strong> ${Number(doc.kilometrage).toLocaleString('fr-FR')} km` : ''}
                 </div>` : '';
             
             const lignesHtml = doc.lignes.map(l => `
