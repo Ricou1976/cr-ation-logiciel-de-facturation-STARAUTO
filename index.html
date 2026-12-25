@@ -207,6 +207,7 @@
                         <input type="text" id="param-siret" value="920 259 199">
                     </div>
                     <button class="btn btn-success" onclick="saveParams()">💾 Enregistrer</button>
+                    <button class="btn btn-danger" onclick="resetData()">🔄 Réinitialiser les données</button>
                 </div>
             </div>
         </div>
@@ -430,6 +431,10 @@
         if (data) {
             // Fusionner avec les valeurs par défaut pour ajouter les nouveaux champs
             data.params = { ...DEFAULT_DATA.params, ...data.params };
+            // Remplacer les valeurs vides par les valeurs par défaut
+            Object.keys(DEFAULT_DATA.params).forEach(k => {
+                if (!data.params[k]) data.params[k] = DEFAULT_DATA.params[k];
+            });
             data.clients = data.clients || [];
             data.vehicules = data.vehicules || [];
             data.devis = data.devis || [];
@@ -979,6 +984,13 @@
             saveData();
             renderHeaderInfos();
             alert('Paramètres enregistrés !');
+        }
+        
+        function resetData() {
+            if (confirm('Effacer TOUTES les données (clients, devis, factures, stocks) et revenir aux paramètres par défaut ?')) {
+                localStorage.removeItem('starauto_data');
+                location.reload();
+            }
         }
         
         // ========== UTILITAIRES ==========
