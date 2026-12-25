@@ -406,7 +406,7 @@
         const TYPES_VEH = { citadine: "Citadine", berline: "Berline/SUV", utilitaire: "Utilitaire", camping_car: "Camping-Car" };
         
         // ========== GESTION DU STOCK LOCAL ==========
-        let data = JSON.parse(localStorage.getItem('starauto_data') || 'null') || {
+        const DEFAULT_DATA = {
             clients: [],
             vehicules: [],
             devis: [],
@@ -425,6 +425,20 @@
                 siret: "920 259 199"
             }
         };
+        
+        let data = JSON.parse(localStorage.getItem('starauto_data') || 'null');
+        if (data) {
+            // Fusionner avec les valeurs par défaut pour ajouter les nouveaux champs
+            data.params = { ...DEFAULT_DATA.params, ...data.params };
+            data.clients = data.clients || [];
+            data.vehicules = data.vehicules || [];
+            data.devis = data.devis || [];
+            data.factures = data.factures || [];
+            data.produits = data.produits || [];
+            data.compteurs = { ...DEFAULT_DATA.compteurs, ...data.compteurs };
+        } else {
+            data = DEFAULT_DATA;
+        }
         
         function saveData() {
             localStorage.setItem('starauto_data', JSON.stringify(data));
