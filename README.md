@@ -1,16 +1,28 @@
 # STAR AUTO - Logiciel de Facturation
 
-Application de bureau pour la gestion de votre activité de nettoyage automobile.
-Conçue pour auto-entrepreneur (TVA non applicable).
+Application de gestion pour votre activité de nettoyage automobile.
+Conçue pour auto-entrepreneur (TVA non applicable, art. 293 B du CGI).
+
+## 🎯 Deux versions disponibles
+
+### Version Web (recommandée pour débuter)
+Ouvrez simplement **`index.html`** dans votre navigateur (Chrome, Firefox, Edge, Safari...).
+Aucune installation requise !
+
+### Version Python (application de bureau)
+Nécessite Python 3.7+. Lancez avec :
+```bash
+python star_auto_facturation.py
+```
 
 ## Fonctionnalités
 
-- **Clients & Véhicules** : Fiche client avec adresse, contact et véhicules (immatriculation, marque, modèle, type)
-- **Devis** : Création de devis avec les 6 formules de nettoyage prédéfinies, transformation en facture
-- **Factures** : numérotation automatique, création directe ou depuis un devis
-- **Stocks Produits** : Gestion des produits (référence, désignation, fournisseur, tarif achat, quantité, seuil d'alerte)
-- **Paramètres** : Informations entreprise (nom, adresse, SIRET, contact)
-- **Impression** : Génération de documents HTML imprimables (devis et factures)
+- **Clients & Véhicules** : Fiche client avec coordonnées et véhicules
+- **Devis** : Création avec les 6 formules de nettoyage prédéfinies
+- **Factures** : Transformation d'un devis en facture en un clic
+- **Stocks Produits** : Gestion avec alertes de stock faible
+- **Paramètres** : Informations entreprise pré-remplies
+- **Impression** : Génération de documents professionnels imprimables
 
 ## Formules de nettoyage incluses
 
@@ -23,39 +35,32 @@ Conçue pour auto-entrepreneur (TVA non applicable).
 | Clean Prestige | 150€ | 215€ | 290€ | 380€ |
 | Clean Rénovation | 430€ | 540€ | 675€ | 815€ |
 
-## Installation
+## Informations entreprise pré-remplies
 
-### Prérequis
-- Python 3.7 ou supérieur
-- Tkinter (inclus avec Python sur Windows/Mac/Linux)
+- **Nom** : STARAUTO
+- **Adresse** : 19 LE HAMEAU DES SABLINES
+- **Contact** : ERIC CHABOT
+- **SIRET** : 920 259 199
 
-### Lancement
+## Comment utiliser la version Web
 
-```bash
-python star_auto_facturation.py
-```
+1. Téléchargez ou clonez ce repository
+2. Double-cliquez sur **`index.html`** — il s'ouvre dans votre navigateur
+3. Commencez à ajouter vos clients, créer des devis, etc.
 
-Ou sous Windows, double-cliquez sur `star_auto_facturation.py`.
+Les données sont sauvegardées automatiquement dans le navigateur (localStorage).
 
-La base de données SQLite (`star_auto.db`) est créée automatiquement au premier lancement.
+## Comment utiliser la version Python
 
-## Structure du projet
+1. Installez Python 3.7+ depuis [python.org](https://www.python.org/downloads/)
+2. Cochez « Add Python to PATH » pendant l'installation
+3. Ouvrez un terminal dans le dossier du projet
+4. Lancez : `python star_auto_facturation.py`
 
-```
-star_auto_facturation.py   # Point d'entrée
-ui_complete.py             # Interface graphique complète
-database.py                # Base de données et utilitaires
-models.py                  # Classes de données
-star_auto.db               # Base de données (créée automatiquement)
-```
+La base de données SQLite (`star_auto.db`) est créée automatiquement.
 
 ## Notes
 
-- **TVA** : Non applicable (auto-entrepreneur, art. 293 B du CGI). Les documents mentionnent automatiquement cette mention.
-- **Numérotation** : Les devis (AAAA-D0001) et factures (AAAA-F0001) sont numérotés automatiquement par année.
-- **Données** : Toutes les données sont stockées localement dans `star_auto.db` (SQLite).
-- **Sauvegarde** : Think to periodically copy the `star_auto.db` file to back up your data.
-
-## Personnalisation
-
-Les informations de l'entreprise (adresse, téléphone, SIRET) peuvent être configurées dans l'onglet **Paramètres**.
+- **TVA** : Non applicable (auto-entrepreneur, art. 293 B du CGI)
+- **Numérotation** : Devis (AAAA-D0001) et factures (AAAA-F0001) automatiques
+- **Sauvegarde** : Version Web → données dans le navigateur. Version Python → copier `star_auto.db`
