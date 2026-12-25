@@ -1,0 +1,18 @@
+# Base de données
+star_auto.db
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyc
+
+# Environnement
+ venv/
+env/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
