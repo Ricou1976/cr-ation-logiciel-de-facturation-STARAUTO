@@ -96,7 +96,7 @@
                 <div class="card">
                     <table id="clients-table">
                         <thead>
-                            <tr><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Actions</th></tr>
+                            <tr><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Véhicules</th><th>Actions</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -242,6 +242,53 @@
         </div>
     </div>
     
+    <!-- MODALE VÉHICULES -->
+    <div id="modal-vehicules" class="modal">
+        <div class="modal-content" style="max-width:700px">
+            <h2 class="modal-title">Véhicules du client</h2>
+            <div id="vehicules-client-name" style="margin-bottom:15px;color:#aaa"></div>
+            
+            <div class="card" style="margin-bottom:15px">
+                <h3 style="color:#e94560;margin-bottom:10px">Ajouter un véhicule</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Immatriculation</label>
+                        <input type="text" id="veh-immat" placeholder="AB-123-CD">
+                    </div>
+                    <div class="form-group">
+                        <label>Marque</label>
+                        <input type="text" id="veh-marque" placeholder="Renault, Peugeot...">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Modèle</label>
+                        <input type="text" id="veh-modele" placeholder="Clio, 308...">
+                    </div>
+                    <div class="form-group">
+                        <label>Type de véhicule</label>
+                        <select id="veh-type">
+                            <option value="Citadine">Citadine</option>
+                            <option value="Berline/Break/Monospace/4X4/SUV">Berline/SUV/4X4</option>
+                            <option value="Utilitaire">Utilitaire</option>
+                            <option value="Camping-Car">Camping-Car</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="saveVehicule()">＋ Ajouter le véhicule</button>
+            </div>
+            
+            <table id="vehicules-table">
+                <thead>
+                    <tr><th>Immatriculation</th><th>Marque</th><th>Modèle</th><th>Type</th><th></th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            
+            <button class="btn btn-secondary" style="margin-top:15px" onclick="closeModal('modal-vehicules')">Fermer</button>
+        </div>
+    </div>
+    
     <!-- MODALE PRODUIT -->
     <div id="modal-produit" class="modal">
         <div class="modal-content">
@@ -285,7 +332,13 @@
             <h2 class="modal-title">Nouveau Devis</h2>
             <div class="form-group">
                 <label>Client *</label>
-                <select id="devis-client"></select>
+                <select id="devis-client" onchange="updateDevisVehicules()"></select>
+            </div>
+            <div class="form-group">
+                <label>Véhicule</label>
+                <select id="devis-vehicule">
+                    <option value="">— Sélectionner un véhicule —</option>
+                </select>
             </div>
             <div class="card" style="margin:15px 0">
                 <h3 style="color:#e94560;margin-bottom:10px">Ajouter une prestation</h3>
@@ -342,6 +395,7 @@
         // ========== GESTION DU STOCK LOCAL ==========
         let data = JSON.parse(localStorage.getItem('starauto_data') || 'null') || {
             clients: [],
+            vehicules: [],
             devis: [],
             factures: [],
             produits: [],
@@ -384,11 +438,17 @@
             tbody.innerHTML = '';
             document.getElementById('clients-empty').style.display = data.clients.length ? 'none' : 'block';
             data.clients.forEach((c, i) => {
+                const nbVehicules = data.vehicules.filter(v => v.clientIndex === i).length;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${c.prenom} ${c.nom}</td>
                     <td>${c.tel || '—'}</td>
                     <td>${c.ville || '—'}</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding:4px 10px" onclick="openVehiculesModal(${i})">
+                            🚗 ${nbVehicules}
+                        </button>
+                    </td>
                     <td>
                         <button class="btn btn-secondary" style="padding:5px 10px" onclick="editClient(${i})">✎</button>
                         <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteClient(${i})">🗑</button>
@@ -446,7 +506,73 @@
         function deleteClient(i) {
             if (confirm('Supprimer ce client ?')) {
                 data.clients.splice(i, 1);
+                // Supprimer aussi les véhicules de ce client
+                data.vehicules = data.vehicules.filter(v => v.clientIndex !== i);
+                // Réindexer les véhicules restants
+                data.vehicules.forEach(v => { if (v.clientIndex > i) v.clientIndex--; });
                 saveData();
+                renderClients();
+            }
+        }
+        
+        // ========== VÉHICULES ==========
+        let currentVehiculeClientIndex = null;
+        
+        function openVehiculesModal(clientIndex) {
+            currentVehiculeClientIndex = clientIndex;
+            const client = data.clients[clientIndex];
+            document.getElementById('vehicules-client-name').textContent = 
+                `Client : ${client.prenom} ${client.nom}`;
+            document.getElementById('modal-vehicules').classList.add('active');
+            // Vider le formulaire
+            ['veh-immat','veh-marque','veh-modele'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('veh-type').value = 'Citadine';
+            renderVehicules();
+        }
+        
+        function renderVehicules() {
+            const tbody = document.querySelector('#vehicules-table tbody');
+            tbody.innerHTML = '';
+            const vehicules = data.vehicules.filter(v => v.clientIndex === currentVehiculeClientIndex);
+            if (vehicules.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;padding:20px">Aucun véhicule enregistré</td></tr>';
+                return;
+            }
+            vehicules.forEach(v => {
+                const globalIndex = data.vehicules.indexOf(v);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${v.immatriculation || '—'}</td>
+                    <td>${v.marque || '—'}</td>
+                    <td>${v.modele || '—'}</td>
+                    <td>${v.type || '—'}</td>
+                    <td><button class="btn btn-danger" style="padding:2px 8px" onclick="deleteVehicule(${globalIndex})">✕</button></td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function saveVehicule() {
+            if (currentVehiculeClientIndex === null) return;
+            const vehicule = {
+                clientIndex: currentVehiculeClientIndex,
+                immatriculation: document.getElementById('veh-immat').value.trim(),
+                marque: document.getElementById('veh-marque').value.trim(),
+                modele: document.getElementById('veh-modele').value.trim(),
+                type: document.getElementById('veh-type').value
+            };
+            data.vehicules.push(vehicule);
+            saveData();
+            // Vider le formulaire pour ajouter un autre
+            ['veh-immat','veh-marque','veh-modele'].forEach(id => document.getElementById(id).value = '');
+            renderVehicules();
+            renderClients();
+        }
+        
+        function deleteVehicule(globalIndex) {
+            if (confirm('Supprimer ce véhicule ?')) {
+                data.vehicules.splice(globalIndex, 1);
+                saveData();
+                renderVehicules();
                 renderClients();
             }
         }
@@ -567,12 +693,30 @@
             // Remplir les clients
             const selClient = document.getElementById('devis-client');
             selClient.innerHTML = data.clients.map((c, i) => `<option value="${i}">${c.prenom} ${c.nom}</option>`).join('');
+            // Remplir les véhicules du premier client
+            updateDevisVehicules();
             // Remplir les formules
             const selFormule = document.getElementById('devis-formule');
             selFormule.innerHTML = FORMULES.map((f, i) => `<option value="${i}">${f.nom}</option>`).join('');
             document.getElementById('devis-lignes-table tbody').innerHTML = '';
             document.getElementById('devis-total').textContent = '0.00';
             document.getElementById('devis-notes').value = '';
+        }
+        
+        function updateDevisVehicules() {
+            const clientIndex = parseInt(document.getElementById('devis-client').value);
+            const selVeh = document.getElementById('devis-vehicule');
+            const vehicules = data.vehicules.filter(v => v.clientIndex === clientIndex);
+            if (vehicules.length === 0) {
+                selVeh.innerHTML = '<option value="">— Aucun véhicule enregistré —</option>';
+            } else {
+                selVeh.innerHTML = '<option value="">— Sélectionner un véhicule —</option>' + 
+                    vehicules.map(v => {
+                        const globalIndex = data.vehicules.indexOf(v);
+                        const label = [v.marque, v.modele, v.immatriculation ? `(${v.immatriculation})` : ''].filter(Boolean).join(' ');
+                        return `<option value="${globalIndex}">${label}</option>`;
+                    }).join('');
+            }
         }
         
         function addDevisLigne() {
@@ -613,6 +757,7 @@
             data.devis.push({
                 numero,
                 clientIndex: parseInt(document.getElementById('devis-client').value),
+                vehiculeIndex: document.getElementById('devis-vehicule').value !== '' ? parseInt(document.getElementById('devis-vehicule').value) : null,
                 date: new Date().toISOString().split('T')[0],
                 statut: 'en_attente',
                 lignes: [...currentDevisLignes],
@@ -643,6 +788,7 @@
                 numero,
                 devisNumero: d.numero,
                 clientIndex: d.clientIndex,
+                vehiculeIndex: d.vehiculeIndex,
                 date: new Date().toISOString().split('T')[0],
                 statut: 'emise',
                 lignes: [...d.lignes],
@@ -704,10 +850,18 @@
         // ========== IMPRESSION ==========
         function printDocument(type, doc) {
             const client = data.clients[doc.clientIndex] || {};
+            const vehicule = doc.vehiculeIndex !== null && doc.vehiculeIndex !== undefined ? data.vehicules[doc.vehiculeIndex] : null;
             const p = data.params;
             const total = doc.lignes.reduce((sum, l) => sum + l.total, 0);
             const clientNom = `${client.prenom || ''} ${client.nom || ''}`.trim();
             const clientAdr = [client.adresse, `${client.cp || ''} ${client.ville || ''}`.trim()].filter(Boolean).join('<br>');
+            const vehiculeHtml = vehicule ? `
+                <div style="margin:15px 0;padding:10px;background:#f0f0f0;border-radius:5px">
+                    <strong>Véhicule :</strong> 
+                    ${[vehicule.marque, vehicule.modele].filter(Boolean).join(' ')}
+                    ${vehicule.immatriculation ? ` (${vehicule.immatriculation})` : ''}
+                    ${vehicule.type ? ' — ' + vehicule.type : ''}
+                </div>` : '';
             
             const lignesHtml = doc.lignes.map(l => `
                 <tr>
@@ -758,6 +912,7 @@
                         ${client.tel || ''}
                     </div>
                 </div>
+                ${vehiculeHtml}
                 <table>
                     <thead><tr><th>Désignation</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U. HT</th><th style="text-align:right">Total HT</th></tr></thead>
                     <tbody>${lignesHtml}</tbody>
