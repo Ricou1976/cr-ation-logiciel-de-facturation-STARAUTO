@@ -271,7 +271,7 @@
                     </div>
                     <div class="form-group">
                         <label>Marque</label>
-                        <input type="text" id="veh-marque" list="list-marques" placeholder="Renault, Peugeot...">
+                        <input type="text" id="veh-marque" list="list-marques" placeholder="Renault, Peugeot..." oninput="updateModeles()">
                         <datalist id="list-marques">
                             <option value="Renault"></option><option value="Peugeot"></option>
                             <option value="Citroën"></option><option value="Volkswagen"></option>
@@ -443,6 +443,33 @@
         
         const TYPES_VEH = { citadine: "Citadine", berline: "Berline/SUV", utilitaire: "Utilitaire", camping_car: "Camping-Car" };
         
+        const MARQUES_MODELES = {
+            "Renault": ["Clio", "Captur", "Megane", "Austral", "Symbol", "Twingo", "Kadjar", "Espace", "Scenic"],
+            "Peugeot": ["208", "308", "3008", "508", "2008", "5008", "407", "107", "Expert"],
+            "Citroën": ["C3", "C4", "C5 Aircross", "Berlingo", "C3 Aircross", "Jumpy", "C4 Cactus"],
+            "Volkswagen": ["Golf", "Polo", "Tiguan", "Passat", "T-Roc", "Touran", "Touareg"],
+            "Ford": ["Focus", "Fiesta", "Kuga", "Mondeo", "Transit", "Puma"],
+            "Opel": ["Corsa", "Astra", "Mokka", "Insignia", "Combo", "Crossland"],
+            "Toyota": ["Yaris", "Corolla", "C-HR", "RAV4", "Aygo", "Proace"],
+            "Honda": ["Civic", "Jazz", "CR-V", "HR-V"],
+            "Nissan": ["Qashqai", "Juke", "Micra", "Note", "Leaf"],
+            "Dacia": ["Sandero", "Duster", "Logan", "Jogger"],
+            "BMW": ["Série 1", "Série 3", "Série 5", "X1", "X3", "X5"],
+            "Mercedes": ["Classe A", "Classe C", "Classe E", "GLA", "GLC", "Sprinter"],
+            "Audi": ["A1", "A3", "A4", "Q3", "Q5", "TT"],
+            "Skoda": ["Octavia", "Fabia", "Karoq", "Kodiaq", "Scala"],
+            "Seat": ["Leon", "Ibiza", "Arona", "Ateca"],
+            "Hyundai": ["i10", "i20", "Tucson", "Kona", "i30"],
+            "Kia": ["Picanto", "Ceed", "Sportage", "Niro", "Rio"],
+            "Fiat": ["500", "Panda", "500X", "Tipo"],
+            "Mini": ["Cooper", "Countryman"],
+            "Volvo": ["XC40", "XC60", "V60", "S60"],
+            "Mitsubishi": ["ASX", "Outlander", "Space Star"],
+            "Suzuki": ["Swift", "Vitara", "Ignis"],
+            "Jeep": ["Renegade", "Compass", "Wrangler"],
+            "Tesla": ["Model 3", "Model Y", "Model S"]
+        };
+        
         // ========== GESTION DU STOCK LOCAL ==========
         const DEFAULT_DATA = {
             clients: [],
@@ -589,6 +616,13 @@
         // ========== VÉHICULES ==========
         let currentVehiculeClientIndex = null;
         
+        function updateModeles() {
+            const marque = document.getElementById('veh-marque').value.trim();
+            const datalist = document.getElementById('list-modeles');
+            const modeles = MARQUES_MODELES[marque] || [];
+            datalist.innerHTML = modeles.map(m => `<option value="${m}"></option>`).join('');
+        }
+        
         function openVehiculesModal(clientIndex) {
             currentVehiculeClientIndex = clientIndex;
             const client = data.clients[clientIndex];
@@ -598,6 +632,7 @@
             // Vider le formulaire
             ['veh-immat','veh-marque','veh-modele'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('veh-type').value = 'Citadine';
+            updateModeles();
             renderVehicules();
         }
         
@@ -635,6 +670,7 @@
             saveData();
             // Vider le formulaire pour ajouter un autre
             ['veh-immat','veh-marque','veh-modele'].forEach(id => document.getElementById(id).value = '');
+            updateModeles();
             renderVehicules();
             renderClients();
         }
