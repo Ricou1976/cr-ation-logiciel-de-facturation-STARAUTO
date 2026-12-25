@@ -198,7 +198,7 @@ def init_db():
         ("entreprise_adresse", ""),
         ("entreprise_telephone", ""),
         ("entreprise_email", ""),
-        ("entreprise_siret", ""),
+        ("entreprise_siret", "920 259 199"),
         ("compteur_facture", "1"),
         ("compteur_devis", "1"),
         ("annee_en_cours", str(date.today().year)),
