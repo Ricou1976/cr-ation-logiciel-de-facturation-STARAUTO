@@ -932,12 +932,11 @@
 
         function addDevisLigne() {
             const fidx = parseInt(document.getElementById('devis-formule').value);
-            const typeVeh = document.getElementById('devis-type-veh').value;
             const qte = parseInt(document.getElementById('devis-qte').value) || 1;
             const formule = FORMULES[fidx];
             const pu = Math.max(0, parseFloat(document.getElementById('devis-pu').value) || 0);
             const total = pu * qte;
-            const designation = `${formule.nom} - ${TYPES_VEH[typeVeh]}`;
+            const designation = formule.nom;
             currentDevisLignes.push({ designation, quantite: qte, pu, total });
             renderDevisLignes();
         }
@@ -1106,9 +1105,9 @@
             const validite = new Date(new Date(doc.date).getTime() + 30*24*60*60*1000).toLocaleDateString('fr-FR');
             const dateFr = new Date(doc.date).toLocaleDateString('fr-FR');
             
-            const vehiculeDesc = vehicule ? 
-                [vehicule.marque, vehicule.modele].filter(Boolean).join(' ') +
-                (doc.kilometrage ? ` — ${Number(doc.kilometrage).toLocaleString('fr-FR')} km` : '') : '';
+            const vehiculeDesc = vehicule ?
+                [vehicule.marque, vehicule.modele].filter(Boolean).join(' ') : '';
+            const kilometrageDesc = doc.kilometrage !== '' && doc.kilometrage !== null && doc.kilometrage !== undefined ? `${Number(doc.kilometrage).toLocaleString('fr-FR')} km` : '—';
             
             const lignesHtml = doc.lignes.map(l => `
                 <tr>
@@ -1162,7 +1161,7 @@
                     </tr>
                     ${doc.notes ? `<tr><td colspan="2" style="padding-top:20px; padding-bottom:20px;"><strong>Commentaires :</strong> ${doc.notes}</td></tr>` : ''}
                 </table>
-                ${vehicule ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc}<br><strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'} &nbsp; | &nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}</div>` : ''}
+                ${vehicule ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc}<br><strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'} &nbsp; | &nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}<br><strong>Kilométrage :</strong> ${kilometrageDesc}</div>` : ''}
                 <table class="doc-table">
                     <thead>
                         <tr><th style="width:80px;">Quantité</th><th>Description</th><th style="width:120px;">Prix unitaire</th><th style="width:120px;">Montant</th></tr>
