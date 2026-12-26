@@ -1084,12 +1084,11 @@
             const p = data.params;
             document.getElementById('header-infos').innerHTML =
                 '<div class="nom">🏢 ' + p.nom + '</div>' +
-                '<div>📍 ' + p.adresse + '</div>' +
-                '<div>&nbsp;&nbsp;&nbsp;&nbsp;' + p.code_postal + ' ' + p.ville + '</div>' +
-                '<div>👤 Contact : ' + p.contact + '</div>' +
-                '<div>📞 Tél : ' + p.tel + '</div>' +
-                '<div>✉️ Email : ' + p.email + '</div>' +
-                '<div>🆔 SIRET : ' + p.siret + '</div>';
+                '<div>📍 ' + p.adresse + ' ' + p.code_postal + ' ' + p.ville +
+                ' &nbsp;|&nbsp; 👤 ' + p.contact +
+                ' &nbsp;|&nbsp; 📞 ' + p.tel +
+                ' &nbsp;|&nbsp; ✉️ ' + p.email +
+                ' &nbsp;|&nbsp; 🆔 ' + p.siret + '</div>';
         }
         
         function closeModal(id) {
