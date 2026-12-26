@@ -1088,7 +1088,7 @@
                         <td><strong>Numéro de téléphone :</strong> ${formatTelephone(client.tel)}</td>
                         <td style="text-align:right;">${type === 'DEVIS' ? `<strong>Valable jusqu'au :</strong> ${validite}` : ''}</td>
                     </tr>
-                    ${doc.notes ? `<tr><td colspan="2" style="padding-top:10px;"><strong>Commentaires ou instructions spéciales :</strong> ${doc.notes}</td></tr>` : ''}
+                    ${doc.notes ? `<tr><td colspan="2" style="padding-top:20px; padding-bottom:20px;"><strong>Commentaires :</strong> ${doc.notes}</td></tr>` : ''}
                 </table>
                 ${vehiculeDesc ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc}</div>` : ''}
                 <table class="doc-table">
