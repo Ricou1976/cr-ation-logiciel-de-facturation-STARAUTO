@@ -1013,9 +1013,9 @@
             printWin.document.write(`
                 <html><head><title>${docLabel} ${doc.numero} - ${p.nom}</title>
                 <style>
-                    body { font-family: 'Times New Roman', serif; margin: 30px; color: #000; font-size: 12px; }
+                    body { font-family: 'Times New Roman', serif; margin: 30px; color: #000; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-                    .doc-table th { background: #1a4a7a; color: white; padding: 8px; text-align: left; border: 1px solid #1a4a7a; }
+                    .doc-table th { background: #1a4a7a; color: white; padding: 8px; text-align: left; border: 1px solid #1a4a7a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     .doc-table td { border: 1px solid #ccc; }
                     .info-table td { padding: 2px 0; border: none; }
                     @media print { body { margin: 15mm; } }
@@ -1027,12 +1027,9 @@
                     <div>Téléphone : ${p.tel} &nbsp;|&nbsp; Email : ${p.email}</div>
                 </div>
                 <table class="info-table" style="margin:20px 0;">
+                    <tr><td colspan="2" style="padding-bottom:15px;"><strong>Citation pour</strong></td></tr>
                     <tr>
-                        <td style="width:55%;"><strong>Citation pour</strong></td>
-                        <td></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Nom du client :</strong> ${clientNom}</td>
+                        <td style="width:55%;"><strong>Nom du client :</strong> ${clientNom}</td>
                         <td style="text-align:right;"><strong>Date :</strong> ${dateFr}</td>
                     </tr>
                     <tr>
@@ -1047,7 +1044,7 @@
                         <td><strong>Numéro de téléphone :</strong> ${client.tel || ''}</td>
                         <td style="text-align:right;">${type === 'DEVIS' ? `<strong>Valable jusqu'au :</strong> ${validite}` : ''}</td>
                     </tr>
-                    ${doc.notes ? `<tr><td colspan="2"><strong>Commentaires ou instructions spéciales :</strong> ${doc.notes}</td></tr>` : ''}
+                    ${doc.notes ? `<tr><td colspan="2" style="padding-top:10px;"><strong>Commentaires ou instructions spéciales :</strong> ${doc.notes}</td></tr>` : ''}
                 </table>
                 ${vehiculeDesc ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc}</div>` : ''}
                 <table class="doc-table">
@@ -1056,8 +1053,8 @@
                     </thead>
                     <tbody>${lignesHtml}</tbody>
                 </table>
-                <div style="text-align:right; font-size:16px; font-weight:bold; margin:15px 0;">TOTAL : ${total.toFixed(2)} €</div>
-                <div style="margin-top:25px; font-size:11px;">
+                <div style="text-align:right; font-size:14px; font-weight:bold; margin:15px 0;">TOTAL : ${total.toFixed(2)} €</div>
+                <div style="margin-top:25px; font-size:10px;">
                     <div>Devis gratuit.</div>
                     <div>TVA non applicable, article 293 B du Code Général des Impôts</div>
                     <div style="margin-top:20px;">Bon pour accord + date + nom + cachet de l'entreprise</div>
