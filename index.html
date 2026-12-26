@@ -400,16 +400,20 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Formule</label>
-                        <select id="devis-formule"></select>
+                        <select id="devis-formule" onchange="updateDevisTarif()"></select>
                     </div>
                     <div class="form-group">
                         <label>Type de véhicule</label>
-                        <select id="devis-type-veh">
+                        <select id="devis-type-veh" onchange="updateDevisTarif()">
                             <option value="citadine">Citadine</option>
                             <option value="berline">Berline/SUV/4X4</option>
                             <option value="utilitaire">Utilitaire</option>
                             <option value="camping_car">Camping-Car</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prix unitaire (€) — modifiable</label>
+                        <input type="number" id="devis-pu" value="0" min="0" step="0.01">
                     </div>
                     <div class="form-group">
                         <label>Quantité</label>
@@ -436,13 +440,30 @@
     
     <script>
         // ========== DONNÉES PAR DÉFAUT ==========
+        const TARIFS_ZERO = { citadine: 0, berline: 0, utilitaire: 0, camping_car: 0 };
         const FORMULES = [
-            { code: "EXT", nom: "Clean Extérieur", tarifs: { citadine: 70, berline: 90, utilitaire: 120, camping_car: 130 } },
-            { code: "INT", nom: "Clean Intérieur", tarifs: { citadine: 60, berline: 90, utilitaire: 120, camping_car: 130 } },
-            { code: "EXP", nom: "Clean Express", tarifs: { citadine: 85, berline: 120, utilitaire: 135, camping_car: 195 } },
-            { code: "INTEGRALE", nom: "Clean Intégrale", tarifs: { citadine: 100, berline: 135, utilitaire: 185, camping_car: 240 } },
-            { code: "PRESTIGE", nom: "Clean Prestige", tarifs: { citadine: 150, berline: 215, utilitaire: 290, camping_car: 380 } },
-            { code: "RENOVATION", nom: "Clean Rénovation", tarifs: { citadine: 430, berline: 540, utilitaire: 675, camping_car: 815 } }
+            { code: "LAVAGE_EXT", nom: "LAVAGE EXTÉRIEUR", tarifs: { ...TARIFS_ZERO } },
+            { code: "NETTOYAGE_INT", nom: "NETTOYAGE INTÉRIEUR", tarifs: { ...TARIFS_ZERO } },
+            { code: "EXT", nom: "CLEAN EXTÉRIEUR", tarifs: { citadine: 70, berline: 90, utilitaire: 120, camping_car: 130 } },
+            { code: "INT", nom: "CLEAN INTÉRIEUR", tarifs: { citadine: 60, berline: 90, utilitaire: 120, camping_car: 130 } },
+            { code: "EXP", nom: "CLEAN EXPRESS", tarifs: { citadine: 85, berline: 120, utilitaire: 135, camping_car: 195 } },
+            { code: "INTEGRALE", nom: "CLEAN INTÉGRALE", tarifs: { citadine: 100, berline: 135, utilitaire: 185, camping_car: 240 } },
+            { code: "PRESTIGE", nom: "CLEAN PRESTIGE", tarifs: { citadine: 150, berline: 215, utilitaire: 290, camping_car: 380 } },
+            { code: "RENOVATION", nom: "CLEAN RÉNOVATION", tarifs: { citadine: 430, berline: 540, utilitaire: 675, camping_car: 815 } },
+            { code: "POLISSAGE_COMPLET", nom: "POLISSAGE COMPLET", tarifs: { ...TARIFS_ZERO } },
+            { code: "POLISSAGE_1", nom: "POLISSAGE 1 ÉLÉMENT", tarifs: { ...TARIFS_ZERO } },
+            { code: "POLISSAGE_2", nom: "POLISSAGE 2 ÉLÉMENTS", tarifs: { ...TARIFS_ZERO } },
+            { code: "POLISSAGE_3", nom: "POLISSAGE 3 ÉLÉMENTS", tarifs: { ...TARIFS_ZERO } },
+            { code: "POLISSAGE_COTE", nom: "POLISSAGE CÔTÉ COMPLET", tarifs: { ...TARIFS_ZERO } },
+            { code: "JANTES", nom: "NETTOYAGE JANTES", tarifs: { ...TARIFS_ZERO } },
+            { code: "OPTIQUES", nom: "OPTIQUES DES PHARES", tarifs: { ...TARIFS_ZERO } },
+            { code: "POILS_SABLE", nom: "POILS DE CHIEN OU SABLE", tarifs: { ...TARIFS_ZERO } },
+            { code: "TISSUS", nom: "TISSUS INTÉRIEUR", tarifs: { ...TARIFS_ZERO } },
+            { code: "PLAFONNIER", nom: "PLAFONNIER", tarifs: { ...TARIFS_ZERO } },
+            { code: "MOQUETTES", nom: "MOQUETTES / TAPIS", tarifs: { ...TARIFS_ZERO } },
+            { code: "SIEGES", nom: "SIÈGES", tarifs: { ...TARIFS_ZERO } },
+            { code: "COFFRE", nom: "COFFRE", tarifs: { ...TARIFS_ZERO } },
+            { code: "MOTEUR", nom: "MOTEUR", tarifs: { ...TARIFS_ZERO } }
         ];
         
         const TYPES_VEH = { citadine: "Citadine", berline: "Berline/SUV", utilitaire: "Utilitaire", camping_car: "Camping-Car" };
@@ -880,6 +901,7 @@
             }
             const selFormule = document.getElementById('devis-formule');
             selFormule.innerHTML = FORMULES.map((f, i) => `<option value="${i}">${f.nom}</option>`).join('');
+            updateDevisTarif();
             renderDevisLignes();
             document.getElementById('devis-notes').value = devis ? devis.notes || '' : '';
             document.getElementById('devis-kilometrage').value = devis ? devis.kilometrage || '' : '';
@@ -901,12 +923,19 @@
             }
         }
         
+        function updateDevisTarif() {
+            const formule = FORMULES[parseInt(document.getElementById('devis-formule').value)];
+            if (!formule) return;
+            const typeVeh = document.getElementById('devis-type-veh').value;
+            document.getElementById('devis-pu').value = (formule.tarifs[typeVeh] || 0).toFixed(2);
+        }
+
         function addDevisLigne() {
             const fidx = parseInt(document.getElementById('devis-formule').value);
             const typeVeh = document.getElementById('devis-type-veh').value;
             const qte = parseInt(document.getElementById('devis-qte').value) || 1;
             const formule = FORMULES[fidx];
-            const pu = formule.tarifs[typeVeh];
+            const pu = Math.max(0, parseFloat(document.getElementById('devis-pu').value) || 0);
             const total = pu * qte;
             const designation = `${formule.nom} - ${TYPES_VEH[typeVeh]}`;
             currentDevisLignes.push({ designation, quantite: qte, pu, total });
@@ -923,12 +952,25 @@
                 tr.innerHTML = `
                     <td>${l.designation}</td>
                     <td>${l.quantite}</td>
-                    <td>${l.pu.toFixed(2)} €</td>
+                    <td><input type="number" min="0" step="0.01" value="${Number(l.pu).toFixed(2)}" onchange="updateDevisLignePu(${i}, this.value)" title="Modifier le prix unitaire" style="width:110px;padding:5px;border:1px solid #2a2a4a;border-radius:4px;background:#0f1a2e;color:white"></td>
                     <td>${l.total.toFixed(2)} €</td>
                     <td><button class="btn btn-danger" style="padding:2px 8px" onclick="currentDevisLignes.splice(${i},1);renderDevisLignes()">✕</button></td>`;
                 tbody.appendChild(tr);
             });
             document.getElementById('devis-total').textContent = grandTotal.toFixed(2);
+        }
+
+        function updateDevisLignePu(index, valeur) {
+            const ligne = currentDevisLignes[index];
+            if (!ligne) return;
+            const pu = parseFloat(valeur);
+            if (!Number.isFinite(pu) || pu < 0) {
+                renderDevisLignes();
+                return;
+            }
+            ligne.pu = pu;
+            ligne.total = ligne.quantite * ligne.pu;
+            renderDevisLignes();
         }
         
         function saveDevis() {
