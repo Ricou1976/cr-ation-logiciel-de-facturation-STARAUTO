@@ -117,7 +117,7 @@
                 <div class="card">
                     <table id="devis-table">
                         <thead>
-                            <tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
+                            <tr><th>N° Devis</th><th>N° client</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Actions</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -261,6 +261,15 @@
             </div>
             <button class="btn btn-success" onclick="saveClient()">Enregistrer</button>
             <button class="btn btn-secondary" onclick="closeModal('modal-client')">Annuler</button>
+        </div>
+    </div>
+
+    <div id="modal-suivi-client" class="modal">
+        <div class="modal-content" style="max-width:900px">
+            <h2 class="modal-title" id="suivi-client-title">Suivi client</h2>
+            <div id="suivi-client-devis"></div>
+            <div id="suivi-client-factures" style="margin-top:20px"></div>
+            <button class="btn btn-secondary" onclick="closeModal('modal-suivi-client')">Fermer</button>
         </div>
     </div>
     
@@ -572,6 +581,7 @@
                         </button>
                     </td>
                     <td>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="openSuiviClient(${i})" title="Suivi des devis et factures">Suivi</button>
                         <button class="btn btn-secondary" style="padding:5px 10px" onclick="editClient(${i})">✎</button>
                         <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteClient(${i})">🗑</button>
                     </td>`;
@@ -579,6 +589,26 @@
             });
         }
         
+        function openSuiviClient(index) {
+            const client = data.clients[index];
+            if (!client) return;
+            const devis = data.devis.filter(d => d.clientIndex === index);
+            const factures = data.factures.filter(f => f.clientIndex === index);
+            const total = doc => doc.lignes.reduce((sum, l) => sum + l.total, 0).toFixed(2);
+            const statutDevis = statut => statut === 'en_attente' ? 'En attente' : statut === 'facture' ? 'Facturé' : 'Brouillon';
+            const statutFacture = statut => statut === 'payee' ? 'Payée' : statut === 'emise' ? 'Émise' : statut || '—';
+            document.getElementById('suivi-client-title').textContent = `Suivi — ${client.prenom} ${client.nom} (${client.numero || '—'})`;
+            document.getElementById('suivi-client-devis').innerHTML = `
+                <h3 style="color:#e94560;margin-bottom:10px">Devis (${devis.length})</h3>
+                ${devis.length ? `<table><thead><tr><th>N° Devis</th><th>Date</th><th>Total</th><th>Statut</th></tr></thead><tbody>${devis.map(d => `<tr><td>${d.numero}</td><td>${d.date}</td><td>${total(d)} €</td><td>${statutDevis(d.statut)}</td></tr>`).join('')}</tbody></table>` : '<p>Aucun devis</p>'}
+            `;
+            document.getElementById('suivi-client-factures').innerHTML = `
+                <h3 style="color:#e94560;margin-bottom:10px">Factures (${factures.length})</h3>
+                ${factures.length ? `<table><thead><tr><th>N° Facture</th><th>Date</th><th>Total</th><th>Statut</th></tr></thead><tbody>${factures.map(f => `<tr><td>${f.numero}</td><td>${f.date}</td><td>${total(f)} €</td><td>${statutFacture(f.statut)}</td></tr>`).join('')}</tbody></table>` : '<p>Aucune facture</p>'}
+            `;
+            document.getElementById('modal-suivi-client').classList.add('active');
+        }
+
         function openClientModal(index = null) {
             document.getElementById('modal-client').classList.add('active');
             document.querySelector('#modal-client .modal-title').textContent = index !== null ? 'Modifier Client' : 'Nouveau Client';
@@ -807,6 +837,7 @@
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${d.numero}</td>
+                    <td>${client && client.numero ? client.numero : '—'}</td>
                     <td>${clientNom}</td>
                     <td>${d.date}</td>
                     <td>${total.toFixed(2)} €</td>
