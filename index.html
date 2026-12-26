@@ -235,6 +235,10 @@
                 <label>Adresse</label>
                 <input type="text" id="client-adresse">
             </div>
+            <div class="form-group">
+                <label>Complément d'adresse</label>
+                <input type="text" id="client-complement-adresse">
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Code postal</label>
@@ -584,6 +588,7 @@
                 document.getElementById('client-prenom').value = c.prenom;
                 document.getElementById('client-societe').value = c.societe || '';
                 document.getElementById('client-adresse').value = c.adresse;
+                document.getElementById('client-complement-adresse').value = c.complement_adresse || '';
                 document.getElementById('client-cp').value = c.cp;
                 document.getElementById('client-ville').value = c.ville;
                 document.getElementById('client-tel').value = formatTelephone(c.tel);
@@ -591,7 +596,7 @@
                 document.getElementById('modal-client').dataset.index = index;
             } else {
                 document.getElementById('modal-client').dataset.index = '';
-                ['client-nom','client-prenom','client-societe','client-adresse','client-cp','client-ville','client-tel','client-email'].forEach(id => {
+                ['client-nom','client-prenom','client-societe','client-adresse','client-complement-adresse','client-cp','client-ville','client-tel','client-email'].forEach(id => {
                     document.getElementById(id).value = '';
                 });
             }
@@ -607,6 +612,7 @@
                 prenom: document.getElementById('client-prenom').value,
                 societe: document.getElementById('client-societe').value,
                 adresse: document.getElementById('client-adresse').value,
+                complement_adresse: document.getElementById('client-complement-adresse').value,
                 cp: document.getElementById('client-cp').value,
                 ville: document.getElementById('client-ville').value,
                 tel: formatTelephone(document.getElementById('client-tel').value),
@@ -1022,7 +1028,7 @@
             const p = data.params;
             const total = doc.lignes.reduce((sum, l) => sum + l.total, 0);
             const clientNom = `${client.prenom || ''} ${client.nom || ''}`.trim();
-            const clientAdr = [client.adresse, `${client.cp || ''} ${client.ville || ''}`.trim()].filter(Boolean).join(' ');
+            const clientAdr = [client.adresse, client.complement_adresse, `${client.cp || ''} ${client.ville || ''}`.trim()].filter(Boolean).join(' ');
             const docLabel = type === 'DEVIS' ? 'Devis' : 'Facture';
             const validite = new Date(new Date(doc.date).getTime() + 30*24*60*60*1000).toLocaleDateString('fr-FR');
             const dateFr = new Date(doc.date).toLocaleDateString('fr-FR');
