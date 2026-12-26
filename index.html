@@ -99,7 +99,7 @@
                 <div class="card">
                     <table id="clients-table">
                         <thead>
-                            <tr><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Véhicules</th><th>Actions</th></tr>
+                            <tr><th>N°</th><th>Nom</th><th>Téléphone</th><th>Ville</th><th>Véhicules</th><th>Actions</th></tr>
                         </thead>
                         <tbody></tbody>
                     </table>
@@ -480,7 +480,7 @@
             devis: [],
             factures: [],
             produits: [],
-            compteurs: { devis: 1, facture: 1 },
+            compteurs: { client: 1, devis: 1, facture: 1 },
             params: {
                 nom: "STARAUTO",
                 slogan: "Nettoyage tous types de véhicules",
@@ -508,6 +508,18 @@
             data.factures = data.factures || [];
             data.produits = data.produits || [];
             data.compteurs = { ...DEFAULT_DATA.compteurs, ...data.compteurs };
+            // Attribuer un numéro aux clients existants sans numéro
+            let maxClientNum = data.compteurs.client - 1;
+            data.clients.forEach(c => {
+                if (!c.numero) {
+                    maxClientNum++;
+                    c.numero = `CL-${String(maxClientNum).padStart(4, '0')}`;
+                } else {
+                    const n = parseInt(c.numero.replace('CL-', '')) || 0;
+                    if (n > maxClientNum) maxClientNum = n;
+                }
+            });
+            data.compteurs.client = maxClientNum + 1;
         } else {
             data = DEFAULT_DATA;
         }
@@ -542,6 +554,7 @@
                 const nbVehicules = data.vehicules.filter(v => v.clientIndex === i).length;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
+                    <td><strong>${c.numero || '—'}</strong></td>
                     <td>${c.prenom} ${c.nom}</td>
                     <td>${c.tel || '—'}</td>
                     <td>${c.ville || '—'}</td>
@@ -595,9 +608,14 @@
             };
             const idx = document.getElementById('modal-client').dataset.index;
             if (idx !== '') {
-                data.clients[parseInt(idx)] = client;
+                // Modification : préserver le numéro existant
+                const existing = data.clients[parseInt(idx)];
+                data.clients[parseInt(idx)] = { ...client, numero: existing.numero };
             } else {
-                data.clients.push(client);
+                // Nouveau client : générer un numéro automatique
+                const numero = `CL-${String(data.compteurs.client).padStart(4, '0')}`;
+                data.compteurs.client++;
+                data.clients.push({ ...client, numero });
             }
             saveData();
             closeModal('modal-client');
