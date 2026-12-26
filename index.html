@@ -876,6 +876,12 @@
         let currentDevisLignes = [];
         let currentDevisIndex = null;
         
+        function designationSansType(designation) {
+            const texte = String(designation || '');
+            const type = Object.values(TYPES_VEH).find(t => texte.endsWith(` - ${t}`));
+            return type ? texte.slice(0, -(type.length + 3)) : texte;
+        }
+
         function openDevisModal(index = null) {
             if (data.clients.length === 0) {
                 alert('Veuillez d\'abord créer un client !');
@@ -888,7 +894,7 @@
                 return;
             }
             currentDevisIndex = index;
-            currentDevisLignes = devis ? (devis.lignes || []).map(l => ({ ...l })) : [];
+            currentDevisLignes = devis ? (devis.lignes || []).map(l => ({ ...l, designation: designationSansType(l.designation) })) : [];
             document.getElementById('modal-devis').classList.add('active');
             document.getElementById('devis-modal-title').textContent = devis ? 'Modifier Devis' : 'Nouveau Devis';
             document.getElementById('devis-save-button').textContent = devis ? '💾 Enregistrer les modifications' : '💾 Enregistrer le Devis';
@@ -949,7 +955,7 @@
                 grandTotal += l.total;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${l.designation}</td>
+                    <td>${designationSansType(l.designation)}</td>
                     <td>${l.quantite}</td>
                     <td><input type="number" min="0" step="0.01" value="${Number(l.pu).toFixed(2)}" onchange="updateDevisLignePu(${i}, this.value)" title="Modifier le prix unitaire" style="width:110px;padding:5px;border:1px solid #2a2a4a;border-radius:4px;background:#0f1a2e;color:white"></td>
                     <td>${l.total.toFixed(2)} €</td>
@@ -1112,7 +1118,7 @@
             const lignesHtml = doc.lignes.map(l => `
                 <tr>
                     <td style="padding:6px;border-bottom:1px solid #ccc;text-align:center">${l.quantite}</td>
-                    <td style="padding:6px;border-bottom:1px solid #ccc">${l.designation}</td>
+                    <td style="padding:6px;border-bottom:1px solid #ccc">${designationSansType(l.designation)}</td>
                     <td style="padding:6px;border-bottom:1px solid #ccc;text-align:right">${l.pu.toFixed(2)} €</td>
                     <td style="padding:6px;border-bottom:1px solid #ccc;text-align:right">${l.total.toFixed(2)} €</td>
                 </tr>`).join('');
