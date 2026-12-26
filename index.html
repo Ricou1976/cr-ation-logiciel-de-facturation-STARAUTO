@@ -1165,7 +1165,7 @@
                     </tr>
                     ${doc.notes ? `<tr><td colspan="2" style="padding-top:20px; padding-bottom:20px;"><strong>Commentaires :</strong> ${doc.notes}</td></tr>` : ''}
                 </table>
-                ${vehicule ? `<div style="margin:10px 0 20px;"><strong>Kilométrage :</strong> ${kilometrageDesc}<br><strong>Marque :</strong> ${vehicule.marque || '—'} &nbsp;&nbsp; <strong>Modèle :</strong> ${vehicule.modele || '—'}<br><strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'} &nbsp;&nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}</div>` : ''}
+                ${vehicule ? `<div style="margin:10px 0 20px;"><strong>Marque :</strong> ${vehicule.marque || '—'} &nbsp;&nbsp; <strong>Modèle :</strong> ${vehicule.modele || '—'} &nbsp;&nbsp; <strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'}<br><strong>Kilométrage :</strong> ${kilometrageDesc} &nbsp;&nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}</div>` : ''}
                 <table class="doc-table">
                     <thead>
                         <tr><th style="width:80px;">Quantité</th><th>Description</th><th style="width:120px;">Prix unitaire</th><th style="width:120px;">Montant</th></tr>
