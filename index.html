@@ -820,7 +820,7 @@
             document.getElementById('modal-devis').classList.add('active');
             // Remplir les clients
             const selClient = document.getElementById('devis-client');
-            selClient.innerHTML = data.clients.map((c, i) => `<option value="${i}">${c.prenom} ${c.nom}</option>`).join('');
+            selClient.innerHTML = data.clients.map((c, i) => `<option value="${i}">${c.numero || ''} ${c.prenom} ${c.nom}</option>`).join('');
             // Remplir les véhicules du premier client
             updateDevisVehicules();
             // Remplir les formules
@@ -1030,7 +1030,7 @@
                 <p><strong>Date :</strong> ${doc.date}</p>
                 <div style="margin:30px 0">
                     <strong style="color:#0f3460">Client :</strong><br>
-                    <strong>${clientNom}</strong><br>
+                    <strong>${client.numero ? client.numero + ' — ' : ''}${clientNom}</strong><br>
                     ${clientAdr}<br>
                     ${client.tel || ''}
                 </div>
