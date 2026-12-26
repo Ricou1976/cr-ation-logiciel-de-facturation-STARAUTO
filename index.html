@@ -283,7 +283,7 @@
                 <h3 style="color:#e94560;margin-bottom:10px">Ajouter un véhicule</h3>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Immatriculation</label>
+                        <label>N° immatriculation</label>
                         <input type="text" id="veh-immat" placeholder="AB-123-CD">
                     </div>
                     <div class="form-group">
@@ -1167,7 +1167,7 @@
                     </tr>
                     ${doc.notes ? `<tr><td colspan="2" style="padding-top:20px; padding-bottom:20px;"><strong>Commentaires :</strong> ${doc.notes}</td></tr>` : ''}
                 </table>
-                ${vehicule ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc}<br><strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'} &nbsp; | &nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}<br><strong>Kilométrage :</strong> ${kilometrageDesc}</div>` : ''}
+                ${vehicule ? `<div style="margin:10px 0;"><strong>Véhicule :</strong> ${vehiculeDesc} &nbsp; | &nbsp; <strong>Kilométrage :</strong> ${kilometrageDesc}<br><strong>Marque :</strong> ${vehicule.marque || '—'} &nbsp; | &nbsp; <strong>Modèle :</strong> ${vehicule.modele || '—'}<br><strong>N° immatriculation :</strong> ${vehicule.immatriculation || '—'} &nbsp; | &nbsp; <strong>Type de véhicule :</strong> ${vehicule.type || '—'}</div>` : ''}
                 <table class="doc-table">
                     <thead>
                         <tr><th style="width:80px;">Quantité</th><th>Description</th><th style="width:120px;">Prix unitaire</th><th style="width:120px;">Montant</th></tr>
