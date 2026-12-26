@@ -367,7 +367,7 @@
     <!-- MODALE DEVIS -->
     <div id="modal-devis" class="modal">
         <div class="modal-content" style="max-width:800px">
-            <h2 class="modal-title">Nouveau Devis</h2>
+            <h2 class="modal-title" id="devis-modal-title">Nouveau Devis</h2>
             <div class="form-group">
                 <label>Client *</label>
                 <select id="devis-client" onchange="updateDevisVehicules()"></select>
@@ -416,7 +416,7 @@
                 <label>Notes</label>
                 <textarea id="devis-notes" rows="2"></textarea>
             </div>
-            <button class="btn btn-success" onclick="saveDevis()">💾 Enregistrer le Devis</button>
+            <button class="btn btn-success" id="devis-save-button" onclick="saveDevis()">💾 Enregistrer le Devis</button>
             <button class="btn btn-secondary" onclick="closeModal('modal-devis')">Annuler</button>
         </div>
     </div>
@@ -806,6 +806,7 @@
                     <td>${total.toFixed(2)} €</td>
                     <td><span class="badge badge-${d.statut}">${d.statut === 'en_attente' ? 'En attente' : d.statut === 'facture' ? 'Facturé' : 'Brouillon'}</span></td>
                     <td>
+                        <button class="btn btn-secondary" style="padding:5px 10px" onclick="openDevisModal(${i})" title="Modifier">✎</button>
                         <button class="btn btn-success" style="padding:5px 10px" onclick="devisVersFacture(${i})" title="Transformer en facture">✅</button>
                         <button class="btn btn-secondary" style="padding:5px 10px" onclick="printDevis(${i})" title="Imprimer">🖨</button>
                         <button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDevis(${i})" title="Supprimer">🗑</button>
@@ -815,27 +816,36 @@
         }
         
         let currentDevisLignes = [];
+        let currentDevisIndex = null;
         
-        function openDevisModal() {
+        function openDevisModal(index = null) {
             if (data.clients.length === 0) {
                 alert('Veuillez d\'abord créer un client !');
                 showPage('clients');
                 return;
             }
-            currentDevisLignes = [];
+            const devis = index !== null ? data.devis[index] : null;
+            if (devis && devis.statut === 'facture') {
+                alert('Impossible de modifier un devis déjà transformé en facture');
+                return;
+            }
+            currentDevisIndex = index;
+            currentDevisLignes = devis ? (devis.lignes || []).map(l => ({ ...l })) : [];
             document.getElementById('modal-devis').classList.add('active');
-            // Remplir les clients
+            document.getElementById('devis-modal-title').textContent = devis ? 'Modifier Devis' : 'Nouveau Devis';
+            document.getElementById('devis-save-button').textContent = devis ? '💾 Enregistrer les modifications' : '💾 Enregistrer le Devis';
             const selClient = document.getElementById('devis-client');
             selClient.innerHTML = data.clients.map((c, i) => `<option value="${i}">${c.numero || ''} ${c.prenom} ${c.nom}</option>`).join('');
-            // Remplir les véhicules du premier client
+            if (devis) selClient.value = devis.clientIndex;
             updateDevisVehicules();
-            // Remplir les formules
+            if (devis) {
+                document.getElementById('devis-vehicule').value = devis.vehiculeIndex !== null && devis.vehiculeIndex !== undefined ? devis.vehiculeIndex : '';
+            }
             const selFormule = document.getElementById('devis-formule');
             selFormule.innerHTML = FORMULES.map((f, i) => `<option value="${i}">${f.nom}</option>`).join('');
-            document.getElementById('devis-lignes-table tbody').innerHTML = '';
-            document.getElementById('devis-total').textContent = '0.00';
-            document.getElementById('devis-notes').value = '';
-            document.getElementById('devis-kilometrage').value = '';
+            renderDevisLignes();
+            document.getElementById('devis-notes').value = devis ? devis.notes || '' : '';
+            document.getElementById('devis-kilometrage').value = devis ? devis.kilometrage || '' : '';
         }
         
         function updateDevisVehicules() {
@@ -886,23 +896,35 @@
         
         function saveDevis() {
             if (currentDevisLignes.length === 0) { alert('Ajoutez au moins une prestation'); return; }
+            const existant = currentDevisIndex !== null ? data.devis[currentDevisIndex] : null;
+            if (existant && existant.statut === 'facture') {
+                alert('Impossible de modifier un devis déjà transformé en facture');
+                return;
+            }
             const annee = new Date().getFullYear();
-            const numero = `${annee}-D${String(data.compteurs.devis).padStart(4, '0')}`;
-            data.compteurs.devis++;
-            data.devis.push({
+            const numero = existant ? existant.numero : `${annee}-D${String(data.compteurs.devis).padStart(4, '0')}`;
+            if (!existant) data.compteurs.devis++;
+            const devis = {
+                ...(existant || {}),
                 numero,
                 clientIndex: parseInt(document.getElementById('devis-client').value),
                 vehiculeIndex: document.getElementById('devis-vehicule').value !== '' ? parseInt(document.getElementById('devis-vehicule').value) : null,
                 kilometrage: document.getElementById('devis-kilometrage').value || '',
-                date: new Date().toISOString().split('T')[0],
-                statut: 'en_attente',
+                date: existant ? existant.date : new Date().toISOString().split('T')[0],
+                statut: existant ? existant.statut : 'en_attente',
                 lignes: [...currentDevisLignes],
                 notes: document.getElementById('devis-notes').value
-            });
+            };
+            if (existant) {
+                data.devis[currentDevisIndex] = devis;
+            } else {
+                data.devis.push(devis);
+            }
             saveData();
             closeModal('modal-devis');
             renderDevis();
-            alert(`Devis ${numero} créé !`);
+            currentDevisIndex = null;
+            alert(`Devis ${numero} ${existant ? 'modifié' : 'créé'} !`);
         }
         
         function deleteDevis(i) {
