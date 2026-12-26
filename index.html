@@ -1067,11 +1067,14 @@
                         <tr><th style="width:80px;">Quantité</th><th>Description</th><th style="width:120px;">Prix unitaire</th><th style="width:120px;">Montant</th></tr>
                     </thead>
                     <tbody>${lignesHtml}</tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="border:none;"></td>
+                            <td style="border:1.5px solid #000; background:#ffffff; padding:8px 15px; text-align:right; font-weight:bold; font-size:12px; white-space:nowrap;">TOTAL : ${total.toFixed(2)} €</td>
+                            <td style="border:none;"></td>
+                        </tr>
+                    </tfoot>
                 </table>
-                <table style="margin:15px 0;"><tr>
-                    <td style="width:70%;"></td>
-                    <td style="border:1.5px solid #000; background:#ffffff; padding:8px 15px; text-align:right; font-weight:bold; font-size:12px; white-space:nowrap;">TOTAL : ${total.toFixed(2)} €</td>
-                </tr></table>
                 <div style="margin-top:25px; font-size:10px;">
                     <div>Devis gratuit.</div>
                     <div>TVA non applicable, article 293 B du Code Général des Impôts</div>
@@ -1080,7 +1083,7 @@
                     <div style="flex:1; padding:8px; display:flex; align-items:flex-start; justify-content:flex-start; text-align:left; font-weight:bold; font-size:10px;">
                         Bon pour accord + date + nom + cachet de l'entreprise
                     </div>
-                    <div style="width:3cm; flex-shrink:0; border-left:1px solid #000; background:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
+                    <div style="width:3cm; flex-shrink:0; background:#ffffff; -webkit-print-color-adjust:exact; print-color-adjust:exact;"></div>
                 </div>
             </body></html>
             `);
