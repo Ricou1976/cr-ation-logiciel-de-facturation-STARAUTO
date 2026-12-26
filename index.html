@@ -1022,13 +1022,14 @@
             printWin.document.write(`
                 <html><head><title>${docLabel} ${doc.numero} - ${p.nom}</title>
                 <style>
-                    body { font-family: 'Times New Roman', serif; margin: 30px; color: #000; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                    @page { size: 210mm 297mm; margin: 0; }
+                    body { font-family: 'Times New Roman', serif; margin: 0; padding: 15mm; width: 210mm; min-height: 297mm; box-sizing: border-box; background: #ffffff; color: #000; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     table { width: 100%; border-collapse: collapse; margin: 15px 0; }
                     .doc-table th { background: #1a4a7a; color: white; padding: 8px; text-align: left; border: 1px solid #1a4a7a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                     .doc-table td { border: 1px solid #ccc; }
                     .info-table td { padding: 2px 0; border: none; }
                     @media print {
-                        body { margin: 15mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                        body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                         .no-print { display: none; }
                     }
                 </style></head><body>
