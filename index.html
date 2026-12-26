@@ -1059,15 +1059,22 @@
                     </thead>
                     <tbody>${lignesHtml}</tbody>
                 </table>
-                <div style="text-align:right; font-size:14px; font-weight:bold; margin:15px 0;">TOTAL : ${total.toFixed(2)} €</div>
+                <table style="margin:15px 0;"><tr>
+                    <td style="width:70%;"></td>
+                    <td style="border:1.5px solid #000; background:#dce6f1; padding:8px 15px; text-align:right; font-weight:bold; font-size:12px; white-space:nowrap;">TOTAL : ${total.toFixed(2)} €</td>
+                </tr></table>
                 <div style="margin-top:25px; font-size:10px;">
                     <div>Devis gratuit.</div>
                     <div>TVA non applicable, article 293 B du Code Général des Impôts</div>
-                    <div style="margin-top:25px; border:2px solid #000; padding:15px; min-height:80px; display:flex; align-items:center; justify-content:space-between;">
-                        <span>Bon pour accord + date + nom + cachet de l'entreprise</span>
-                        <span style="color:#999; font-style:italic;">Tampon</span>
-                    </div>
                 </div>
+                <table style="width:100%; border-collapse:collapse; margin-top:25px;">
+                    <tr>
+                        <td style="border:1px solid #000; border-right:none; padding:12px; vertical-align:middle; font-weight:bold; font-size:10px;">
+                            Bon pour accord + date + nom + cachet de l'entreprise
+                        </td>
+                        <td style="border:1px solid #000; border-left:none; width:180px; height:60px; background:#f2f2f2;"></td>
+                    </tr>
+                </table>
             </body></html>
             `);
             printWin.document.close();
